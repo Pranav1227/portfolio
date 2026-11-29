@@ -15,7 +15,7 @@
 - **Routing**: React Router v6
 - **Forms & Validation**: React Hook Form + Zod
 - **API Client**: Axios with JWT interceptors
-- **SEO & Meta**: React Helmet Async, Open Graph, Twitter Cards, Sitemap, Robots
+- **SEO & Meta**: React Helmet Async, Open Graph, Twitter Cards, JSON-LD Schema, Sitemap, Robots
 
 ### Backend (`/server`)
 - **Runtime & Server**: Node.js (ES Modules) + Express
@@ -27,7 +27,7 @@
 
 ---
 
-## 2. Strict Editorial Design System
+## 2. Design System & Aesthetics
 
 - **Dark Mode (Default)**:
   - Background: `#0F1012`
@@ -43,30 +43,28 @@
   - Text: `#16181B`
   - Muted: `#6B6F76`
   - Accent: `#8A6A3B`
-- **Customization**: The accent color can be updated from the Admin Panel (`/admin`) and dynamically adjusts the global CSS variables on the live site.
-- **Forbidden Elements Strictly Avoided**: No neon, no glassmorphism, no gradient text, no emoji, and no generic icon-in-circle cards.
+- **Dynamic Theming**: The accent color can be updated from the Admin Panel (`/admin`) and dynamically adjusts the global CSS variables in real time.
 
 ---
 
 ## 3. Directory Structure
 
 ```
-c:\Mytek\pranav\
+portfolio/
 ├── package.json               # Root monorepo workspace runner scripts
 ├── .gitignore                 # Git ignore configuration
-├── README.md                  # Complete documentation
+├── README.md                  # Project documentation
 │
 ├── client/                    # Frontend React 18 application
 │   ├── package.json
 │   ├── vite.config.js         # Chunk splitting & proxy configuration
 │   ├── tailwind.config.js     # CSS variable color mapping & typography
-│   ├── index.html             # Google Fonts & initial meta tags
-│   ├── .env.example
+│   ├── index.html             # Google Fonts, OpenGraph, JSON-LD Schema & meta tags
 │   ├── vercel.json            # Vercel deployment & rewrite rules
 │   ├── public/
 │   │   ├── favicon.svg        # Editorial monogram favicon
-│   │   ├── robots.txt
-│   │   ├── sitemap.xml
+│   │   ├── robots.txt         # Crawler indexing rules
+│   │   ├── sitemap.xml        # Sitemap for search engines
 │   │   └── resume.pdf         # Static fallback resume
 │   └── src/
 │       ├── main.jsx
@@ -83,8 +81,7 @@ c:\Mytek\pranav\
 │
 └── server/                    # Backend Node.js / Express API
     ├── package.json
-    ├── .env.example
-    ├── render.yaml            # Render deployment blueprint
+    ├── .env.example           # Environment template
     ├── uploads/               # Local asset upload directory
     └── src/
         ├── app.js             # Express app, middleware, routes
@@ -105,24 +102,24 @@ c:\Mytek\pranav\
 ## 4. Local Setup & Quickstart
 
 ### Prerequisites
-- **Node.js**: v18.0.0 or later (Tested on Node v22.19.0)
+- **Node.js**: v18.0.0 or later
 - **npm**: v9.0.0 or later
+- **MongoDB**: Local MongoDB instance (or rely on the automated embedded memory fallback)
 
-### Step 1: Install Dependencies
-From the repository root:
+### Step 1: Clone Repository & Install Dependencies
 ```bash
-# Root runner
-npm install
+git clone https://github.com/Pranav1227/portfolio.git
+cd portfolio
 
-# Client dependencies
+# Install client dependencies
 npm --prefix client install
 
-# Server dependencies
+# Install server dependencies
 npm --prefix server install
 ```
 
 ### Step 2: Configure Environment Variables
-Copy `.env.example` to `.env` in both `/server` and `/client`:
+Create `.env` inside `/server` based on `.env.example`:
 
 **Server (`server/.env`):**
 ```env
@@ -131,24 +128,24 @@ NODE_ENV=development
 CLIENT_URL=http://localhost:5185
 MONGO_URI=mongodb://localhost:27017/pranav_portfolio
 
-JWT_SECRET=pranav_portfolio_super_secure_jwt_secret_key_2026_dev_prod
+JWT_SECRET=your_super_secret_jwt_key_min_64_characters
 JWT_EXPIRES_IN=7d
 
-ADMIN_USERNAME=admin
-ADMIN_EMAIL=pranavbandagle18@gmail.com
-ADMIN_PASSWORD=Pranav@Admin2026!
+ADMIN_USERNAME=your_admin_username
+ADMIN_EMAIL=your_email@example.com
+ADMIN_PASSWORD=your_secure_admin_password
 
-# Optional Cloudinary (If omitted, uploads save to /uploads)
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
+# Optional Cloudinary Storage
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 
-# Optional SMTP (If omitted, inquiries log to server console)
+# Optional SMTP Notifications
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=
-SMTP_PASS=
-CONTACT_EMAIL_RECEIVER=pranavbandagle18@gmail.com
+SMTP_USER=your_smtp_username
+SMTP_PASS=your_smtp_password
+CONTACT_EMAIL_RECEIVER=your_email@example.com
 ```
 
 **Client (`client/.env`):**
@@ -157,24 +154,17 @@ VITE_API_BASE_URL=
 ```
 *(Leave blank for local development to use Vite's built-in proxy at `/api`)*
 
-### Step 3: Populate Database (Seed)
-The server contains an **automatic initial seed** on startup if no records are found. You can also run the seed script directly anytime:
-```bash
-npm run seed
-```
+### Step 3: Run the Application
+Run both server and client in separate terminals:
 
-### Step 4: Run the Application
-Run both server and client concurrently:
-```bash
-npm run dev
-```
-Or individually in separate terminals:
 ```bash
 # Terminal 1: Backend API
-npm run dev:server
+cd server
+npm run dev
 
 # Terminal 2: Frontend Client
-npm run dev:client
+cd client
+npm run dev
 ```
 
 - Public Portfolio: [http://localhost:5185](http://localhost:5185)
@@ -183,16 +173,16 @@ npm run dev:client
 
 ---
 
-## 5. Admin Panel & Seed Credentials
+## 5. Admin Control Panel
 
-Navigate to [http://localhost:5185/admin/login](http://localhost:5185/admin/login):
+Access the administration dashboard at `/admin/login`:
 
-- **Username / Identifier**: `admin` (or `pranavbandagle18@gmail.com`)
-- **Passphrase**: `Pranav@Admin2026!`
+- **Credentials**: Defined securely via your `ADMIN_USERNAME` / `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables in your server configuration.
+- **Security**: Protected with salted bcrypt password hashing, JWT session expiration, strict HTTP security headers, and rate-limited brute-force protection.
 
 ### Features in Control Panel:
 1. **Profile & Hero**: Edit full name, role, availability badge, intro manifesto, location, direct contacts, stats counters, and profile picture.
-2. **Experience**: Add, edit, delete, reorder (Up/Down), or toggle visibility of professional history.
+2. **Experience**: Add, edit, delete, reorder, or toggle visibility of professional history.
 3. **Projects**: Manage portfolio case studies, upload gallery images, configure bullet points, GitHub links, and live links.
 4. **Skills**: Categorize skills (MERN, Frontend, Java, Architecture) with proficiency ratings.
 5. **Certifications**: Add and update certifications with certificate image viewer.
@@ -200,7 +190,7 @@ Navigate to [http://localhost:5185/admin/login](http://localhost:5185/admin/logi
 7. **Resume Management**: Upload and replace the active PDF resume anytime.
 8. **Site Settings**: Customize the accent color with live preview, change default theme, configure SEO meta tags, and footer colophon.
 9. **Inquiries Inbox**: Read, mark unread, and manage contact inquiries submitted via the public form.
-10. **Security**: Update the admin passphrase.
+10. **Security**: Update the admin passphrase securely.
 
 ---
 
@@ -208,7 +198,7 @@ Navigate to [http://localhost:5185/admin/login](http://localhost:5185/admin/logi
 
 On the public site, visit the **Developer Terminal** (`#terminal`) to interact with dynamic commands:
 - `help` — Lists all available terminal instructions.
-- `about` — Prints Pranav's bio and architecture manifesto from the database.
+- `about` — Prints bio and architecture manifesto from the database.
 - `skills` — Lists skills categorized by domain.
 - `projects` — Lists case studies and live deployments.
 - `experience` — Displays engineering timeline.
@@ -220,48 +210,47 @@ On the public site, visit the **Developer Terminal** (`#terminal`) to interact w
 
 ---
 
-## 7. Deployment Instructions
+## 7. Deployment Guide
 
-### 1. MongoDB Atlas Setup
-1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas).
+### Database (MongoDB Atlas Free Tier)
+1. Create a free M0 cluster on [MongoDB Atlas](https://www.mongodb.com/atlas).
 2. Create a database user with read/write privileges.
-3. In Network Access, allow IP access (e.g. `0.0.0.0/0` for cloud deployment).
+3. In Network Access, allow IP access (`0.0.0.0/0` for cloud hosting).
 4. Copy the connection string: `mongodb+srv://<username>:<password>@cluster0.mongodb.net/pranav_portfolio?retryWrites=true&w=majority`.
 
-### 2. Backend Deployment (Render)
+### Backend Deployment (Render Free Web Service)
 1. Push repository to GitHub.
 2. In Render, select **New Web Service** and connect your repository.
-3. Root Directory: `server`.
-4. Build Command: `npm install`.
-5. Start Command: `npm start`.
+3. Set **Root Directory**: `server`.
+4. Set **Build Command**: `npm install`.
+5. Set **Start Command**: `node src/server.js`.
 6. Add Environment Variables:
    - `NODE_ENV`: `production`
-   - `PORT`: `5000`
-   - `CLIENT_URL`: `https://your-portfolio.vercel.app`
-   - `MONGO_URI`: *Your MongoDB Atlas connection string*
-   - `JWT_SECRET`: *A secure random string*
-   - `ADMIN_USERNAME`: `admin`
+   - `MONGO_URI`: *Your MongoDB connection string*
+   - `JWT_SECRET`: *A secure random 64-character string*
+   - `ADMIN_USERNAME`: *Your chosen username*
    - `ADMIN_PASSWORD`: *Your chosen strong password*
-   - *(Optional)* `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
-7. Click **Deploy**. Note your service URL (e.g. `https://pranav-portfolio-api.onrender.com`).
+   - `CLIENT_URL`: `https://your-portfolio.vercel.app`
+   - `ALLOWED_ORIGIN`: `https://your-portfolio.vercel.app`
+7. Click **Deploy**. Note your service URL (e.g. `https://pranav-portfolio-backend.onrender.com`).
 
-### 3. Frontend Deployment (Vercel)
+### Frontend Deployment (Vercel)
 1. In Vercel, import your GitHub repository.
-2. Set Root Directory to `client`.
+2. Set **Root Directory** to `client`.
 3. Framework Preset: **Vite**.
 4. Build Command: `npm run build`.
 5. Output Directory: `dist`.
 6. Add Environment Variable:
-   - `VITE_API_BASE_URL`: `https://pranav-portfolio-api.onrender.com/api`
-7. Click **Deploy**. Vercel will build and host your portfolio with global edge caching and SPA routing rewrite support via `client/vercel.json`.
+   - `VITE_API_BASE_URL`: `https://pranav-portfolio-backend.onrender.com/api`
+7. Click **Deploy**.
 
 ---
 
-## 8. Quality & Security Checklist
+## 8. Quality & Security Standards
 
-- [x] **Zero Hard-Coded Content**: All dynamic data fetched from API with fallback skeletons.
-- [x] **Security**: Rate limiting on login and contact forms, bcrypt salt hashing, JWT authorization headers, helmet security headers, sanitized uploads.
-- [x] **Accessibility**: High-contrast AA compliance, semantic HTML, ARIA labels on buttons and navigation, keyboard navigation support.
+- [x] **Zero Hard-Coded Content**: All dynamic data fetched from API with fallback states.
+- [x] **Security**: Rate limiting on login and contact forms, bcrypt salt hashing, JWT authorization headers, Helmet security headers, sanitized uploads.
+- [x] **SEO Optimized**: Full Open Graph, Twitter Cards, Schema.org JSON-LD Person markup, dynamic Helmet tags, and robots.txt.
+- [x] **Accessibility**: High-contrast AA compliance, semantic HTML, ARIA labels, keyboard navigation support.
 - [x] **Performance**: Vite manual chunking for optimal load times, asset lazy-loading, and responsive image handling.
-- [x] **Responsive**: Hand-tested mobile navigation drawer, fluid typography, and adaptive layouts across mobile (360px), tablet (768px), desktop (1024px), and ultra-wide screens (1440px+).
-
+- [x] **Responsive**: Optimized across mobile (360px), tablet (768px), desktop (1024px), and ultra-wide screens (1440px+).

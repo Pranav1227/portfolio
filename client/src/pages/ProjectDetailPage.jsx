@@ -76,9 +76,15 @@ export default function ProjectDetailPage() {
       <Helmet>
         <title>{project.title} — Pranav Bandagle Architecture Case Study</title>
         <meta name="description" content={project.shortDescription} />
+        <meta name="robots" content="index, follow" />
+        <meta property="og:type" content="article" />
         <meta property="og:title" content={`${project.title} — Pranav Bandagle`} />
         <meta property="og:description" content={project.shortDescription} />
         {project.images?.[0]?.url && <meta property="og:image" content={project.images[0].url} />}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`${project.title} — Pranav Bandagle`} />
+        <meta name="twitter:description" content={project.shortDescription} />
+        {project.images?.[0]?.url && <meta name="twitter:image" content={project.images[0].url} />}
       </Helmet>
 
       <article className="max-w-[1540px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-8 sm:py-12">

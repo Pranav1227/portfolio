@@ -85,12 +85,17 @@ export default function HomePage() {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
+        <meta name="keywords" content="Pranav Bandagle, Full Stack Developer, MERN Stack, Java Developer, Spring Boot, React, Node.js, Mumbai" />
+        <meta name="author" content={profile?.name || 'Pranav Bandagle'} />
+        <meta name="robots" content="index, follow" />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content={profile?.avatar?.url || '/favicon.svg'} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
+        <meta name="twitter:image" content={profile?.avatar?.url || '/favicon.svg'} />
       </Helmet>
 
       <div>
