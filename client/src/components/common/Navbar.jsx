@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { Menu, X, ArrowUpRight, FileDown, Sparkles, Linkedin, Github, Instagram, Mail, BotIcon } from 'lucide-react';
+import { Menu, X, ArrowUpRight, FileDown, Eye, ExternalLink, Sparkles, Linkedin, Github, Instagram, Mail, BotIcon } from 'lucide-react';
 import MagneticButton from './MagneticButton';
 import { getActiveResume, getSocials } from '../../services/api';
 import { resolveResumeUrl, getCachedResumeUrl, setCachedResumeUrl } from '../../utils/resumeHelper';
@@ -88,10 +88,11 @@ export default function Navbar({ onOpenAI }) {
   };
 
   const handleResumeClick = (e) => {
+    setIsOpen(false);
     const targetUrl = resolveResumeUrl(resumeUrl || getCachedResumeUrl());
-    if (targetUrl) {
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
-      e.preventDefault();
+    if (targetUrl && targetUrl !== '#') {
+      // Allow browser's native anchor navigation via target="_blank"
+      // NEVER call e.preventDefault() so mobile popup blockers do not kill the tap
       return;
     }
     e.preventDefault();
@@ -174,13 +175,13 @@ export default function Navbar({ onOpenAI }) {
 
             <MagneticButton
               as="a"
-              href={resolveResumeUrl(resumeUrl) || '#'}
+              href={resolveResumeUrl(resumeUrl || getCachedResumeUrl()) || '#'}
               onClick={handleResumeClick}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono tracking-wider uppercase px-3.5 py-2 border border-border bg-surface hover:border-accent text-text rounded-md shadow-sm font-medium cursor-pointer"
             >
-              <FileDown className="w-3.5 h-3.5 text-accent" />
+              <Eye className="w-3.5 h-3.5 text-accent" />
               <span>Resume</span>
             </MagneticButton>
 
@@ -289,14 +290,15 @@ export default function Navbar({ onOpenAI }) {
 
             <div className="pt-4 border-t border-[#E3DFD6] flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
               <a
-                href={resolveResumeUrl(resumeUrl) || '#'}
+                href={resolveResumeUrl(resumeUrl || getCachedResumeUrl()) || '#'}
                 onClick={handleResumeClick}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 font-mono text-xs tracking-wider uppercase text-[#8A6A3B] border border-[#8A6A3B]/40 px-4 py-2.5 rounded bg-white w-full sm:w-auto justify-center font-semibold shadow-sm active:scale-95 transition-all cursor-pointer"
               >
-                <FileDown className="w-4 h-4" />
-                <span>Resume (PDF)</span>
+                <Eye className="w-4 h-4" />
+                <span>View Resume (PDF)</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-70" />
               </a>
               <span className="font-mono text-xs text-[#686C74]">
                 Mumbai, India

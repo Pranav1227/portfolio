@@ -96,12 +96,10 @@ export default function StickySocialDock() {
           </div>
 
           <a
-            href={resolveResumeUrl(resumeUrl) || '#'}
+            href={resolveResumeUrl(resumeUrl || getCachedResumeUrl()) || '#'}
             onClick={(e) => {
               const targetUrl = resolveResumeUrl(resumeUrl || getCachedResumeUrl());
-              if (targetUrl) {
-                window.open(targetUrl, '_blank', 'noopener,noreferrer');
-                e.preventDefault();
+              if (targetUrl && targetUrl !== '#') {
                 return;
               }
               e.preventDefault();
