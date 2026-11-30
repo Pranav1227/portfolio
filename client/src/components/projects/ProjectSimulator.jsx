@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck, Sparkles, FileText, CheckCircle2, Loader2, ArrowRight, RefreshCw, Share2 } from 'lucide-react';
 
 export default function ProjectSimulator({ projectSlug, onClose }) {
-  const isBorade = (projectSlug || '').toLowerCase().includes('borade');
+  const isAI = (projectSlug || '').toLowerCase().includes('oanix') || (projectSlug || '').toLowerCase().includes('borade');
 
   // Open4All state
   const [candidateName, setCandidateName] = useState('Arjun Mehta');
@@ -11,7 +11,7 @@ export default function ProjectSimulator({ projectSlug, onClose }) {
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState(null);
 
-  // Borade AI state
+  // Oanix AI state
   const [auditUrl, setAuditUrl] = useState('https://mytek.in');
   const [analyzing, setAnalyzing] = useState(false);
   const [auditResult, setAuditResult] = useState(null);
@@ -35,7 +35,7 @@ export default function ProjectSimulator({ projectSlug, onClose }) {
     }, 900);
   };
 
-  const handleRunBoradeAI = (e) => {
+  const handleRunOanixAI = (e) => {
     e.preventDefault();
     setAnalyzing(true);
     setAuditResult(null);
@@ -62,9 +62,9 @@ export default function ProjectSimulator({ projectSlug, onClose }) {
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-[#26292E]">
         <div className="flex items-center gap-2">
-          {isBorade ? <Sparkles className="w-4 h-4 text-accent" /> : <ShieldCheck className="w-4 h-4 text-accent" />}
+          {isAI ? <Sparkles className="w-4 h-4 text-accent" /> : <ShieldCheck className="w-4 h-4 text-accent" />}
           <span className="text-accent uppercase tracking-wider font-bold">
-            {isBorade ? 'BORADE AI &bull; REAL-TIME LIVE SIMULATOR' : 'OPEN4ALL &bull; VERIFICATION ENGINE SIMULATOR'}
+            {isAI ? 'OANIX AI &bull; REAL-TIME LIVE SIMULATOR' : 'OPEN4ALL &bull; VERIFICATION ENGINE SIMULATOR'}
           </span>
         </div>
         {onClose && (
@@ -80,10 +80,10 @@ export default function ProjectSimulator({ projectSlug, onClose }) {
 
       {/* Simulator Content */}
       <div className="py-6">
-        {isBorade ? (
-          /* Borade AI Simulator */
+        {isAI ? (
+          /* Oanix AI Simulator */
           <div className="space-y-6">
-            <form onSubmit={handleRunBoradeAI} className="space-y-3">
+            <form onSubmit={handleRunOanixAI} className="space-y-3">
               <label className="text-[11px] text-[#8C9097] block">ENTER TARGET DOMAIN OR TOPIC TO AUDIT &amp; SYNTHESIZE:</label>
               <div className="flex gap-2">
                 <input

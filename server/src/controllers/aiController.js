@@ -38,10 +38,10 @@ Key Architectural Highlights:
 • Dynamic PDF Reporting: High-speed server-side HTML-to-PDF rendering engine in Node.js.
 • Performance & Caching: Integrated Redis caching layer, reducing MongoDB read latency on repeated candidate evaluations.
 • Tech Stack: MERN (MongoDB, Express, React, Node.js), Tailwind CSS, Redis, JWT.`;
-      suggestions = ['How was Borade AI engineered?', 'Tell me about Java Spring Boot projects', 'Download Resume'];
+      suggestions = ['How was Oanix AI engineered?', 'Tell me about Java Spring Boot projects', 'Download Resume'];
       relatedProject = 'open4all';
-    } else if (query.includes('borade') || query.includes('seo') || query.includes('marketing')) {
-      reply = `Borade AI is an intelligent platform developed at Mytek Innovations that analyzes websites for SEO ranking factors and drives automated multi-channel marketing campaigns.
+    } else if (query.includes('oanix') || query.includes('borade') || query.includes('seo') || query.includes('marketing')) {
+      reply = `Oanix AI is an intelligent platform developed at Mytek Innovations that analyzes websites for SEO ranking factors and drives automated multi-channel marketing campaigns.
 
 Key Architectural Highlights:
 • SEO Diagnostics Engine: Deep-crawls websites to analyze crawlability, meta hierarchies, and performance bottlenecks.
@@ -50,7 +50,7 @@ Key Architectural Highlights:
 • Background Queue: Scheduled campaign dispatch and worker pipelines for automated multi-platform publishing.
 • Tech Stack: MERN, Tailwind CSS, Redux, Node.js microservices.`;
       suggestions = ['What did Pranav build for Open4All?', 'What is Pranav’s Java experience?', 'View contact coordinates'];
-      relatedProject = 'borade-ai';
+      relatedProject = 'oanix-ai';
     } else if (query.includes('java') || query.includes('spring') || query.includes('exam point') || query.includes('mysql')) {
       reply = `Pranav has extensive expertise in the Java enterprise ecosystem, particularly with Java Spring Boot, Hibernate ORM, and relational MySQL schemas.
 
@@ -67,10 +67,17 @@ Highlighted Java Work — Exam Point:
 
 Core Contributions at Mytek Innovations:
 • Architecting scalable React frontends and high-throughput Node.js/Express APIs.
-• Production development on Open4All (Background Verification) and Borade AI.
+• Production development on Open4All (Background Verification) and Oanix AI.
 • Integrating Redis caching, JWT authentication, and third-party APIs.
 • Enforcing clean architecture, strict component modularity, and database query optimization.`;
       suggestions = ['What is Pranav’s educational background?', 'What technologies does he specialize in?', 'View contact information'];
+    } else if (query.includes('resume') || query.includes('cv') || query.includes('download resume')) {
+      reply = `You can access and download Pranav's official verified engineering resume (PDF) directly:
+• Direct Download: /api/resume/download
+• Roles: Full Stack MERN Developer & Java Spring Boot Engineer.
+• Production Work: Open4All (Background Verification) & Oanix AI (Marketing Automation).
+• Formatted for hiring managers and ATS technical screening.`;
+      suggestions = ['Tell me about Open4All', 'Tell me about Oanix AI', 'View contact information'];
     } else if (query.includes('skill') || query.includes('tech') || query.includes('stack') || query.includes('mern')) {
       reply = `Pranav specializes in full-stack web engineering across both modern JavaScript and Java enterprise environments:
 
@@ -94,13 +101,13 @@ Direct Contact Coordinates:
 
 Notable Platforms Built:
 1. Open4All: Employee Background Verification Platform (Identity, Address, CIBIL, Dynamic PDF reports).
-2. Borade AI: AI Website SEO Audit & Multi-Channel Marketing Platform.
+2. Oanix AI: AI Website SEO Audit & Multi-Channel Marketing Platform.
 3. Exam Point: Enterprise Exam Platform in Java Spring Boot & MySQL.
 
 What would you like to explore further?`;
       suggestions = [
         'Tell me about Open4All',
-        'Tell me about Borade AI',
+        'Tell me about Oanix AI',
         'What is his Java Spring Boot experience?',
         'How can I get in touch with Pranav?'
       ];

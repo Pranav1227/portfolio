@@ -108,10 +108,14 @@ export const createMessage = async (req, res) => {
         });
       }
     } catch (dnsErr) {
-      return res.status(400).json({
-        success: false,
-        message: `The email domain "@${emailDomain}" does not exist or cannot receive emails. Please enter a valid email address.`,
-      });
+      if (dnsErr.code === 'ENOTFOUND' || dnsErr.code === 'ENODATA') {
+        return res.status(400).json({
+          success: false,
+          message: `The email domain "@${emailDomain}" does not exist. Please check for typos.`,
+        });
+      }
+      // If network/resolver timed out or failed, log warning and allow through
+      console.warn(`[DNS MX Warning] Resolver check bypassed for "@${emailDomain}": ${dnsErr.message}`);
     }
 
     // 5. Spam / Link Blast Heuristic
@@ -136,15 +140,20 @@ export const createMessage = async (req, res) => {
       userAgent: userAgent,
     });
 
-    // 7. Non-blocking Server-side Email Dispatch
-    sendContactEmail({
-      name: newMessage.name,
-      email: newMessage.email,
-      subject: newMessage.subject,
-      message: newMessage.message,
-      ipAddress: clientIp,
-      userAgent: userAgent,
-    }).catch(err => console.error('[Mailer] Background dispatch error:', err.message));
+    // 7. Awaited Server-side Email Dispatch (guarantees delivery before serverless freeze)
+    try {
+      const mailResult = await sendContactEmail({
+        name: newMessage.name,
+        email: newMessage.email,
+        subject: newMessage.subject,
+        message: newMessage.message,
+        ipAddress: clientIp,
+        userAgent: userAgent,
+      });
+      console.log('[Mailer] Contact email notification sent to owner successfully:', mailResult?.messageId);
+    } catch (mailErr) {
+      console.error('[Mailer] Email dispatch error:', mailErr.message);
+    }
 
     res.status(201).json({
       success: true,

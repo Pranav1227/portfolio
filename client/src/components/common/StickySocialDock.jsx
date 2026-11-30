@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Linkedin, Github, Instagram, Mail, FileDown, ArrowUp } from 'lucide-react';
-import axios from 'axios';
+import { getActiveResume, getSocials } from '../../services/api';
+import { resolveResumeUrl, getCachedResumeUrl, setCachedResumeUrl } from '../../utils/resumeHelper';
 
 export default function StickySocialDock() {
   const [socials, setSocials] = useState([]);
-  const [resumeUrl, setResumeUrl] = useState('/resume.pdf');
+  const [resumeUrl, setResumeUrl] = useState(() => getCachedResumeUrl() || '');
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   useEffect(() => {
-    axios.get('/api/socials')
+    getSocials()
       .then(res => {
         if (res.data?.data && res.data.data.length > 0) {
           setSocials(res.data.data);
@@ -18,10 +19,12 @@ export default function StickySocialDock() {
       })
       .catch(() => {});
 
-    axios.get('/api/resume')
+    getActiveResume()
       .then(res => {
         if (res.data?.data?.fileUrl) {
-          setResumeUrl(res.data.data.fileUrl);
+          const cleanUrl = resolveResumeUrl(res.data.data.fileUrl);
+          setResumeUrl(cleanUrl);
+          setCachedResumeUrl(cleanUrl);
         }
       })
       .catch(() => {});
@@ -84,20 +87,33 @@ export default function StickySocialDock() {
         {/* Divider: vertical on mobile, horizontal on desktop */}
         <div className="w-[1px] h-4 md:w-4 md:h-[1px] bg-border mx-0.5 md:my-0.5" />
 
-        {/* Resume Download Pill */}
+        {/* Resume View Pill */}
         <div className="relative group flex items-center">
           <div className="absolute bottom-full mb-2 md:bottom-auto md:right-full md:mr-3 pointer-events-none opacity-0 group-hover:opacity-100 -translate-y-1 md:translate-y-0 md:-translate-x-1 group-hover:translate-y-0 md:group-hover:translate-x-0 transition-all duration-200 z-50">
             <span className="font-mono text-[10px] tracking-wider uppercase px-2 py-1 bg-accent text-white rounded shadow-md whitespace-nowrap font-medium">
-              Download Resume
+              View Resume
             </span>
           </div>
 
           <a
-            href={resumeUrl}
+            href={resumeUrl || '#'}
+            onClick={(e) => {
+              if (!resumeUrl) {
+                e.preventDefault();
+                getActiveResume().then((res) => {
+                  const u = resolveResumeUrl(res.data?.data?.fileUrl);
+                  if (u) {
+                    setResumeUrl(u);
+                    setCachedResumeUrl(u);
+                    window.open(u, '_blank', 'noopener,noreferrer');
+                  }
+                });
+              }
+            }}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Download Resume"
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-accent hover:bg-accent/15 transition-all duration-200"
+            aria-label="View Resume"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-accent hover:bg-accent/15 transition-all duration-200 cursor-pointer"
           >
             <FileDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </a>

@@ -75,12 +75,18 @@ export const handleUploadFile = async (file, folder = 'general') => {
     try {
       const isPdf = path.extname(file.originalname).toLowerCase() === '.pdf';
       const resourceType = isPdf ? 'raw' : 'image';
-      const result = await cloudinary.uploader.upload(file.path, {
+      const uploadOptions = {
         folder: `pranav_portfolio/${cleanFolder}`,
         resource_type: resourceType,
         type: 'upload',
         access_mode: 'public',
-      });
+      };
+      if (!isPdf) {
+        uploadOptions.transformation = [
+          { width: 1920, crop: 'limit', quality: 'auto', fetch_format: 'auto' }
+        ];
+      }
+      const result = await cloudinary.uploader.upload(file.path, uploadOptions);
       // Clean up local temp file from disk once uploaded to cloud
       if (fs.existsSync(file.path)) {
         try {

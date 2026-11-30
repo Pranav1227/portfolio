@@ -7,7 +7,7 @@ import { generateAILoadingSequence } from '../../utils/telemetryGenerator';
 
 const defaultPrompts = [
   'What did Pranav build for Open4All?',
-  'How was Borade AI engineered?',
+  'How was Oanix AI engineered?',
   'What is Pranav’s Java Spring Boot experience?',
   'Tell me about his full-stack work at Mytek Innovations',
   'Is Pranav available for full-time roles in Mumbai?',
@@ -17,10 +17,10 @@ export default function AICopilotModal({ isOpen, onClose }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: "Hello, I am Pranav's portfolio AI Copilot. Ask me anything about Pranav's architecture decisions, production work at Mytek Innovations (Open4All, Borade AI), MERN & Java Spring Boot stack, or availability for software engineering roles.",
+      text: "Hello, I am Pranav's portfolio AI Copilot. Ask me anything about Pranav's architecture decisions, production work at Mytek Innovations (Open4All, Oanix AI), MERN & Java Spring Boot stack, or availability for software engineering roles.",
       suggestions: [
         'What did Pranav build for Open4All?',
-        'How was Borade AI engineered?',
+        'How was Oanix AI engineered?',
         'What is his Java Spring Boot experience?',
       ],
     },
@@ -107,7 +107,7 @@ export default function AICopilotModal({ isOpen, onClose }) {
           ...prev,
           {
             role: 'assistant',
-            text: "Pranav Bandagle is a Full Stack MERN and Java Developer in Mumbai with hands-on experience in production platforms like Open4All and Borade AI.",
+            text: "Pranav Bandagle is a Full Stack MERN and Java Developer in Mumbai with hands-on experience in production platforms like Open4All and Oanix AI.",
           },
         ]);
       }
@@ -118,7 +118,7 @@ export default function AICopilotModal({ isOpen, onClose }) {
         ...prev,
         {
           role: 'assistant',
-          text: "Pranav Bandagle is a Full Stack MERN & Java Developer based in Mumbai. He specializes in React, Node.js, Express, MongoDB, Java Spring Boot, MySQL, and Redis. He engineered Open4All (Employee Background Verification) and Borade AI (SEO & Marketing Intelligence) at Mytek Innovations.",
+          text: "Pranav Bandagle is a Full Stack MERN & Java Developer based in Mumbai. He specializes in React, Node.js, Express, MongoDB, Java Spring Boot, MySQL, and Redis. He engineered Open4All (Employee Background Verification) and Oanix AI (SEO & Marketing Intelligence) at Mytek Innovations.",
           suggestions: ['Download Resume', 'View Projects', 'Contact Coordinates'],
         },
       ]);

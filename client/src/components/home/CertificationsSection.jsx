@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } fr
 import Skeleton from '../common/Skeleton';
 import { Award, ExternalLink, Eye, X } from 'lucide-react';
 import { SectionHeaderReveal } from '../common/scrollMotion';
+import { optimizeImageUrl } from '../../utils/imageHelper';
 
 function CertCardItem({ cert, idx, total, scrollYProgress, setSelectedCert, shouldReduce }) {
   const start = 0.15 + (idx / total) * 0.45;
@@ -169,8 +170,10 @@ export default function CertificationsSection({ certifications, loading }) {
 
               <div className="max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-black/5 flex items-center justify-center">
                 <img
-                  src={selectedCert.certificateImage}
+                  src={optimizeImageUrl(selectedCert.certificateImage, { width: 1200 })}
                   alt={selectedCert.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto object-contain max-h-[65vh]"
                 />
               </div>

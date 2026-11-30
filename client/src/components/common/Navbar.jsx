@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { Menu, X, ArrowUpRight, FileDown, Sparkles, Linkedin, Github, Instagram, Mail, BotIcon } from 'lucide-react';
 import MagneticButton from './MagneticButton';
-import axios from 'axios';
+import { getActiveResume, getSocials } from '../../services/api';
+import { resolveResumeUrl, getCachedResumeUrl, setCachedResumeUrl } from '../../utils/resumeHelper';
 
 // Removed "Terminal" and numbers per user request
 const navItems = [
@@ -19,7 +20,7 @@ export default function Navbar({ onOpenAI }) {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [resumeUrl, setResumeUrl] = useState('/resume.pdf');
+  const [resumeUrl, setResumeUrl] = useState(() => getCachedResumeUrl() || '');
   const [socials, setSocials] = useState([
     { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/pranav-bandagle-a104b1283/' },
     { platform: 'GitHub', url: 'https://github.com/Pranav1227' },
@@ -37,7 +38,7 @@ export default function Navbar({ onOpenAI }) {
   }, []);
 
   useEffect(() => {
-    axios.get('/api/socials')
+    getSocials()
       .then(res => {
         if (res.data?.data && res.data.data.length > 0) {
           setSocials(res.data.data);
@@ -45,10 +46,12 @@ export default function Navbar({ onOpenAI }) {
       })
       .catch(() => {});
 
-    axios.get('/api/resume')
+    getActiveResume()
       .then(res => {
         if (res.data?.data?.fileUrl) {
-          setResumeUrl(res.data.data.fileUrl);
+          const cleanUrl = resolveResumeUrl(res.data.data.fileUrl);
+          setResumeUrl(cleanUrl);
+          setCachedResumeUrl(cleanUrl);
         }
       })
       .catch(() => {});
@@ -81,6 +84,22 @@ export default function Navbar({ onOpenAI }) {
     } else {
       // Cross-page navigation: navigate to homepage with target hash
       navigate(`/#${targetId}`);
+    }
+  };
+
+  const handleResumeClick = (e) => {
+    if (!resumeUrl) {
+      e.preventDefault();
+      getActiveResume().then((res) => {
+        const u = resolveResumeUrl(res.data?.data?.fileUrl);
+        if (u) {
+          setResumeUrl(u);
+          setCachedResumeUrl(u);
+          window.open(u, '_blank', 'noopener,noreferrer');
+        }
+      }).catch((err) => {
+        console.error('Failed to open active resume:', err);
+      });
     }
   };
 
@@ -150,10 +169,11 @@ export default function Navbar({ onOpenAI }) {
 
             <MagneticButton
               as="a"
-              href={resumeUrl}
+              href={resumeUrl || '#'}
+              onClick={handleResumeClick}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono tracking-wider uppercase px-3.5 py-2 border border-border bg-surface hover:border-accent text-text rounded-md shadow-sm font-medium"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono tracking-wider uppercase px-3.5 py-2 border border-border bg-surface hover:border-accent text-text rounded-md shadow-sm font-medium cursor-pointer"
             >
               <FileDown className="w-3.5 h-3.5 text-accent" />
               <span>Resume</span>
@@ -264,13 +284,14 @@ export default function Navbar({ onOpenAI }) {
 
             <div className="pt-4 border-t border-[#E3DFD6] flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
               <a
-                href={resumeUrl}
+                href={resumeUrl || '#'}
+                onClick={handleResumeClick}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-mono text-xs tracking-wider uppercase text-[#8A6A3B] border border-[#8A6A3B]/40 px-4 py-2.5 rounded bg-white w-full sm:w-auto justify-center font-semibold shadow-sm"
+                className="inline-flex items-center gap-2 font-mono text-xs tracking-wider uppercase text-[#8A6A3B] border border-[#8A6A3B]/40 px-4 py-2.5 rounded bg-white w-full sm:w-auto justify-center font-semibold shadow-sm active:scale-95 transition-all cursor-pointer"
               >
                 <FileDown className="w-4 h-4" />
-                <span>Download Resume (PDF)</span>
+                <span>Resume (PDF)</span>
               </a>
               <span className="font-mono text-xs text-[#686C74]">
                 Mumbai, India

@@ -129,6 +129,14 @@ const globalApiLimiter = rateLimit({
 });
 app.use('/api/', globalApiLimiter);
 
+// 5b. HTTP Cache-Control headers on public GET endpoints for high throughput and fast repeat visits
+app.use('/api', (req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/auth') && !req.path.startsWith('/contact')) {
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  }
+  next();
+});
+
 // Logger
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
@@ -156,6 +164,7 @@ app.use('/api/skills', skillRoutes);
 app.use('/api/certifications', certificationRoutes);
 app.use('/api/socials', socialRoutes);
 app.use('/api/resume', resumeRoutes);
+app.get('/resume', (req, res) => res.redirect('/api/resume/download'));
 app.use('/api/settings', settingsRoutes);
 app.use('/api/contact', messageRoutes);
 app.use('/api/upload', uploadRoutes);

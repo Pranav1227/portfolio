@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/admin/Toast';
-import { Lock, User, ArrowLeft, Loader2, Shield, KeyRound, Unlock } from 'lucide-react';
+import { Lock, User, ArrowLeft, Loader2, Shield, KeyRound, Unlock, Eye, EyeOff } from 'lucide-react';
 import { devUnlock } from '../../services/api';
 import MagneticButton from '../../components/common/MagneticButton';
 
@@ -21,6 +21,7 @@ export default function AdminLogin() {
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
   const handleUnlock = async () => {
@@ -71,43 +72,45 @@ export default function AdminLogin() {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <div className="min-h-screen bg-bg text-text flex flex-col justify-between p-6 sm:p-12">
+      <div className="min-h-screen bg-bg text-text flex flex-col justify-between p-4 sm:p-8 md:p-12 transition-colors duration-300">
         {/* Top bar */}
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap justify-between items-center gap-3">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-accent transition-colors"
+            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-accent transition-colors group py-1.5"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Return to Public Portfolio</span>
+            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+            <span>Return to Portfolio</span>
           </Link>
-          <span className="mono-label text-accent">PRANAV_CMS // SECURE</span>
+          <span className="font-mono text-[11px] text-accent uppercase tracking-widest px-2.5 py-1 rounded bg-accent/10 border border-accent/20 font-semibold">
+            PRANAV_CMS // SECURE
+          </span>
         </div>
 
         {/* Center Card */}
-        <div className="w-full max-w-md mx-auto my-12">
-          <div className="border border-border bg-surface p-8 sm:p-10 rounded-lg shadow-2xl space-y-8">
+        <div className="w-full max-w-md mx-auto my-8 sm:my-12">
+          <div className="border border-border bg-surface p-6 sm:p-10 rounded-2xl shadow-xl space-y-7 transition-colors duration-300">
             <div className="space-y-2 text-center">
-              <div className="inline-flex p-3 rounded-full bg-surface-subtle border border-border text-accent mb-2">
+              <div className="inline-flex p-3 rounded-2xl bg-accent/10 border border-accent/25 text-accent mb-1 shadow-sm">
                 <Shield className="w-6 h-6" />
               </div>
-              <h1 className="font-serif text-3xl sm:text-4xl text-text tracking-tight">
+              <h1 className="font-serif text-3xl sm:text-4xl text-text tracking-tight font-bold">
                 Control Management
               </h1>
-              <p className="text-muted text-xs font-mono">
+              <p className="text-muted text-xs font-mono tracking-wider">
                 RESTRICTED AREA &bull; JWT ENCRYPTED GATEWAY
               </p>
             </div>
 
             {errorMsg && (
-              <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded text-red-400 text-xs font-mono space-y-2">
-                <p>{errorMsg}</p>
+              <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-lg text-red-600 dark:text-red-400 text-xs font-mono space-y-2">
+                <p className="font-medium">{errorMsg}</p>
                 {errorMsg.toLowerCase().includes('lock') && (
                   <button
                     type="button"
                     onClick={handleUnlock}
                     disabled={unlocking}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent/20 hover:bg-accent/30 text-accent border border-accent/40 rounded text-[11px] font-mono uppercase tracking-wider font-semibold transition-colors mt-1"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent/20 hover:bg-accent/30 text-accent border border-accent/40 rounded text-[11px] font-mono uppercase tracking-wider font-semibold transition-colors mt-1 cursor-pointer"
                   >
                     <Unlock className="w-3.5 h-3.5" />
                     <span>{unlocking ? 'Unlocking...' : 'Unlock Account Now (Dev Mode)'}</span>
@@ -117,46 +120,58 @@ export default function AdminLogin() {
             )}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-              <div className="space-y-2">
-                <label className="mono-label block text-text">
+              <div className="space-y-1.5">
+                <label className="mono-label block text-text text-xs font-semibold">
                   ADMIN IDENTIFIER / EMAIL
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-muted absolute left-3.5 top-3.5" />
+                  <User className="w-4 h-4 text-muted absolute left-3.5 top-3.5 pointer-events-none" />
                   <input
                     type="text"
                     placeholder="admin or email address"
+                    autoComplete="username"
+                    autoCapitalize="none"
                     {...register('username')}
-                    className="w-full pl-10 pr-4 py-2.5 rounded border border-border bg-bg text-text text-sm focus:border-accent outline-none font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-border bg-surface-subtle focus:bg-surface text-text text-sm focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none font-mono transition-all"
                   />
                 </div>
                 {errors.username && (
-                  <p className="text-xs font-mono text-red-400 mt-1">{errors.username.message}</p>
+                  <p className="text-xs font-mono text-red-500 mt-1">{errors.username.message}</p>
                 )}
               </div>
 
-              <div className="space-y-2">
-                <label className="mono-label block text-text">
+              <div className="space-y-1.5">
+                <label className="mono-label block text-text text-xs font-semibold">
                   ENCRYPTED PASSPHRASE
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-muted absolute left-3.5 top-3.5" />
+                  <Lock className="w-4 h-4 text-muted absolute left-3.5 top-3.5 pointer-events-none" />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••••••"
+                    autoComplete="current-password"
                     {...register('password')}
-                    className="w-full pl-10 pr-4 py-2.5 rounded border border-border bg-bg text-text text-sm focus:border-accent outline-none font-mono"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-lg border border-border bg-surface-subtle focus:bg-surface text-text text-sm focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none font-mono transition-all"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-3 text-muted hover:text-text p-0.5 rounded focus:outline-none transition-colors cursor-pointer"
+                    title={showPassword ? 'Hide passphrase' : 'Show passphrase'}
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
                 {errors.password && (
-                  <p className="text-xs font-mono text-red-400 mt-1">{errors.password.message}</p>
+                  <p className="text-xs font-mono text-red-500 mt-1">{errors.password.message}</p>
                 )}
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 px-4 bg-accent hover:bg-accent-hover text-bg font-mono text-xs uppercase tracking-widest font-semibold rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
+                className="w-full py-3.5 px-4 bg-accent hover:opacity-95 text-white font-mono text-xs uppercase tracking-widest font-bold rounded-lg shadow-md active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6 cursor-pointer"
               >
                 {submitting ? (
                   <>
@@ -169,6 +184,16 @@ export default function AdminLogin() {
               </button>
             </form>
           </div>
+        </div>
+
+        {/* Bottom security footer */}
+        <div className="text-center py-2">
+          <p className="font-mono text-[11px] text-muted flex items-center justify-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Encrypted Session</span>
+            <span>&bull;</span>
+            <span>Rate-Limited Gateway</span>
+          </p>
         </div>
       </div>
     </>

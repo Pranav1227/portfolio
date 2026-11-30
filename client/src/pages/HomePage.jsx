@@ -18,14 +18,26 @@ import SkillsSection from '../components/home/SkillsSection';
 import CertificationsSection from '../components/home/CertificationsSection';
 import ContactSection from '../components/home/ContactSection';
 
+const CACHE_KEY = 'pranav_portfolio_home_cache';
+
+const getInitialCache = () => {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return null;
+};
+
 export default function HomePage() {
   const { settings } = useSettings();
-  const [profile, setProfile] = useState(null);
-  const [experiences, setExperiences] = useState([]);
-  const [projects, setProjects] = useState([]);
-  const [skills, setSkills] = useState([]);
-  const [certifications, setCertifications] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedData = getInitialCache();
+
+  const [profile, setProfile] = useState(cachedData?.profile || null);
+  const [experiences, setExperiences] = useState(cachedData?.experiences || []);
+  const [projects, setProjects] = useState(cachedData?.projects || []);
+  const [skills, setSkills] = useState(cachedData?.skills || []);
+  const [certifications, setCertifications] = useState(cachedData?.certifications || []);
+  const [loading, setLoading] = useState(!cachedData);
 
   useEffect(() => {
     let isMounted = true;
@@ -47,21 +59,32 @@ export default function HomePage() {
         ]);
 
         if (isMounted) {
+          const freshData = {};
+
           if (profileRes.status === 'fulfilled' && profileRes.value.data?.data) {
+            freshData.profile = profileRes.value.data.data;
             setProfile(profileRes.value.data.data);
           }
           if (expRes.status === 'fulfilled' && expRes.value.data?.data) {
+            freshData.experiences = expRes.value.data.data;
             setExperiences(expRes.value.data.data);
           }
           if (projectsRes.status === 'fulfilled' && projectsRes.value.data?.data) {
+            freshData.projects = projectsRes.value.data.data;
             setProjects(projectsRes.value.data.data);
           }
           if (skillsRes.status === 'fulfilled' && skillsRes.value.data?.data) {
+            freshData.skills = skillsRes.value.data.data;
             setSkills(skillsRes.value.data.data);
           }
           if (certsRes.status === 'fulfilled' && certsRes.value.data?.data) {
+            freshData.certifications = certsRes.value.data.data;
             setCertifications(certsRes.value.data.data);
           }
+
+          try {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify(freshData));
+          } catch {}
         }
       } catch (err) {
         console.error('Error fetching homepage data:', err);

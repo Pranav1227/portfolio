@@ -18,6 +18,8 @@ import {
   getAdminCommands, createCustomCommand, updateCustomCommand, deleteCustomCommand,
   uploadFile
 } from '../../services/api';
+import { resolveResumeUrl } from '../../utils/resumeHelper';
+import { optimizeImageUrl } from '../../utils/imageHelper';
 
 import {
   User, Briefcase, FolderGit2, Sparkles, Award, Share2, FileText,
@@ -634,8 +636,10 @@ export default function AdminDashboard() {
                         <div className="flex items-center gap-4">
                           {proj.images?.[0]?.url && (
                             <img
-                              src={proj.images[0].url}
+                              src={optimizeImageUrl(proj.images[0].url, { width: 300 })}
                               alt={proj.title}
+                              loading="lazy"
+                              decoding="async"
                               className="w-16 h-12 object-cover rounded-md border border-border hidden sm:block"
                             />
                           )}
@@ -869,8 +873,10 @@ export default function AdminDashboard() {
                           {cert.certificateImage && (
                             <div className="w-16 h-12 rounded-lg border border-border overflow-hidden bg-surface-subtle shrink-0 flex items-center justify-center p-0.5">
                               <img
-                                src={cert.certificateImage}
+                                src={optimizeImageUrl(cert.certificateImage, { width: 300 })}
                                 alt={cert.title}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-contain"
                               />
                             </div>
@@ -1052,22 +1058,24 @@ export default function AdminDashboard() {
                             <h3 className="font-serif text-lg sm:text-xl text-text font-bold truncate">
                               {resume.title || 'Pranav Bandagle - Resume'}
                             </h3>
-                            <p className="font-mono text-xs text-muted mt-1 truncate" title={resume.fileUrl || '/uploads/Pranav_Bandagle_Resume.pdf'}>
-                              {resume.fileUrl || '/uploads/Pranav_Bandagle_Resume.pdf'}
+                            <p className="font-mono text-xs text-muted mt-1 truncate" title={resume.fileUrl || 'No file uploaded'}>
+                              {resume.fileUrl || 'No active file'}
                             </p>
                           </div>
                         </div>
 
-                        <a
-                          href={resume.fileUrl || '/uploads/Pranav_Bandagle_Resume.pdf'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-accent bg-accent/10 hover:bg-accent text-accent hover:text-white rounded-lg font-mono text-xs uppercase font-semibold transition-all shadow-sm cursor-pointer"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>View PDF</span>
-                          <ExternalLink className="w-3 h-3 ml-0.5 opacity-70" />
-                        </a>
+                        {resume.fileUrl && (
+                          <a
+                            href={resolveResumeUrl(resume.fileUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-accent bg-accent/10 hover:bg-accent text-accent hover:text-white rounded-lg font-mono text-xs uppercase font-semibold transition-all shadow-sm cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View PDF</span>
+                            <ExternalLink className="w-3 h-3 ml-0.5 opacity-70" />
+                          </a>
+                        )}
                       </div>
                     </div>
 
@@ -1167,7 +1175,7 @@ export default function AdminDashboard() {
                         <button
                           key={pIdx}
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             const updated = {
                               ...settings,
                               bgColor: pal.bg,
@@ -1178,9 +1186,18 @@ export default function AdminDashboard() {
                             };
                             setSettingsState(updated);
                             updateLocalSettings(updated);
-                            addToast(`Applied preset: ${pal.name}`);
+                            try {
+                              const res = await updateSettingsApi(updated);
+                              if (res.data?.data) {
+                                setSettingsState(res.data.data);
+                                updateLocalSettings(res.data.data);
+                              }
+                              addToast(`One-click theme applied & saved: ${pal.name}`);
+                            } catch (err) {
+                              addToast(`Theme preview applied. Click "Save & Apply Colors" to persist.`, 'warning');
+                            }
                           }}
-                          className="p-3 border border-border rounded-lg text-left hover:border-accent transition-colors bg-surface-subtle group"
+                          className="p-3 border border-border rounded-lg text-left hover:border-accent transition-colors bg-surface-subtle group cursor-pointer"
                         >
                           <div className="flex items-center gap-1.5 mb-2">
                             <span className="w-3.5 h-3.5 rounded-full border border-border" style={{ backgroundColor: pal.bg }} title="Background" />
@@ -2289,7 +2306,13 @@ export default function AdminDashboard() {
                   </div>
                   {editingItem.certificateImage && (
                     <div className="mt-2 w-28 h-18 rounded border border-border overflow-hidden bg-surface-subtle flex items-center justify-center p-1">
-                      <img src={editingItem.certificateImage} alt="Preview" className="w-full h-full object-contain" />
+                      <img
+                        src={optimizeImageUrl(editingItem.certificateImage, { width: 300 })}
+                        alt="Preview"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-contain"
+                      />
                     </div>
                   )}
                 </div>

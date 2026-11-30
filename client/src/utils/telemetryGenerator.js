@@ -58,7 +58,7 @@ export function generateAILoadingSequence(queryPrompt = 'portfolio') {
   ];
 
   const phase2List = [
-    `[VECTOR_MATCH: REDIS] Cross-referencing Open4All & Borade AI implementation specs...`,
+    `[VECTOR_MATCH: REDIS] Cross-referencing Open4All & Oanix AI implementation specs...`,
     `[SEMANTIC_EVAL: 0x${hex()}] Synthesizing full-stack MERN & Spring Boot architecture proofs...`,
     `[CONTEXT_ENRICH] Grounding candidate engineering telemetry (${tokens} tokens)...`,
   ];

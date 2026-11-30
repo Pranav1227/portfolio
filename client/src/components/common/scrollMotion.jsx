@@ -83,7 +83,7 @@ export function MaskedWordReveal({ text, className = '' }) {
   }
 
   return (
-    <span className={`inline-flex flex-wrap gap-x-[0.25em] ${className}`}>
+    <span className={`inline-flex flex-wrap gap-x-[0.15em] ${className}`}>
       {words.map((word, i) => (
         <span key={i} className="inline-block overflow-hidden py-1 px-1.5 sm:px-2.5 -mx-1.5 sm:-mx-2.5">
           <motion.span

@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowUp, Github, Linkedin, Instagram, Mail, FileDown } from 'lucide-react';
-import axios from 'axios';
+import { getActiveResume, getSocials } from '../../services/api';
+import { resolveResumeUrl, getCachedResumeUrl, setCachedResumeUrl } from '../../utils/resumeHelper';
 import MagneticButton from './MagneticButton';
 
 export default function Footer() {
   const [socials, setSocials] = useState([]);
-  const [resumeUrl, setResumeUrl] = useState('/resume.pdf');
+  const [resumeUrl, setResumeUrl] = useState(() => getCachedResumeUrl() || '');
 
   useEffect(() => {
-    axios.get('/api/socials')
+    getSocials()
       .then(res => {
         if (res.data?.data && res.data.data.length > 0) {
           setSocials(res.data.data);
@@ -16,10 +17,12 @@ export default function Footer() {
       })
       .catch(() => {});
 
-    axios.get('/api/resume')
+    getActiveResume()
       .then(res => {
         if (res.data?.data?.fileUrl) {
-          setResumeUrl(res.data.data.fileUrl);
+          const cleanUrl = resolveResumeUrl(res.data.data.fileUrl);
+          setResumeUrl(cleanUrl);
+          setCachedResumeUrl(cleanUrl);
         }
       })
       .catch(() => {});
@@ -75,13 +78,26 @@ export default function Footer() {
 
             <div className="flex items-center gap-3">
               <a
-                href={resumeUrl}
+                href={resumeUrl || '#'}
+                onClick={(e) => {
+                  if (!resumeUrl) {
+                    e.preventDefault();
+                    getActiveResume().then((res) => {
+                      const u = resolveResumeUrl(res.data?.data?.fileUrl);
+                      if (u) {
+                        setResumeUrl(u);
+                        setCachedResumeUrl(u);
+                        window.open(u, '_blank', 'noopener,noreferrer');
+                      }
+                    });
+                  }
+                }}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase px-4 py-2.5 border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent rounded-md transition-colors font-medium shadow-sm"
+                className="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase px-4 py-2.5 border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent rounded-md transition-colors font-medium shadow-sm active:scale-95 cursor-pointer"
               >
                 <FileDown className="w-4 h-4" />
-                <span>Download Resume (PDF)</span>
+                <span>Resume (PDF)</span>
               </a>
 
               <MagneticButton

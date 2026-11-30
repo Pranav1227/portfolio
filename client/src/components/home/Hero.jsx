@@ -71,17 +71,22 @@ function HeroTerminal({ profile, experiences, projects, skills }) {
       if (!promptQuery) {
         return {
           type: 'output',
-          text: 'Usage: ai <question> (or: ask <question>)\nExample: ai How was Open4All built?',
+          text: 'Usage: ai <question> (or: ask <question>)\nExample: ai Tell me about your background and architecture',
         };
       }
       try {
         const res = await askAIChat(promptQuery);
         const reply = res.data?.data?.reply || 'Engine returned portfolio records.';
-        return { type: 'ai', text: `[PRANAV_AI]:\n${reply}` };
+        const botName = (profile?.name || 'PORTFOLIO').toUpperCase().replace(/\s+/g, '_');
+        return { type: 'ai', text: `[${botName}_AI]:\n${reply}` };
       } catch (err) {
+        const devName = profile?.name || 'Developer';
+        const devRole = profile?.role || 'Full Stack Engineer';
+        const devLoc = profile?.location ? ` in ${profile.location}` : '';
+        const devBio = profile?.tagline || profile?.intro || 'Specializing in scalable production platforms and clean architecture.';
         return {
           type: 'output',
-          text: 'Pranav Bandagle is a Full Stack MERN and Java developer in Mumbai, specializing in production platforms like Open4All and Borade AI.',
+          text: `${devName} is a ${devRole}${devLoc}. ${devBio}`,
         };
       }
     }
@@ -92,6 +97,19 @@ function HeroTerminal({ profile, experiences, projects, skills }) {
     );
     if (matchedCustom) {
       return { type: 'output', text: matchedCustom.output };
+    }
+
+    if (lower.startsWith('sudo hire')) {
+      const contactChannels = [
+        'DIRECT INBOX & HIRING CHANNELS:',
+        profile?.role ? `• Role:     ${profile.role}` : null,
+        profile?.availabilityStatus ? `• Status:   ${profile.availabilityStatus}` : null,
+        profile?.email ? `• Email:    ${profile.email}` : null,
+        profile?.phone ? `• Phone:    ${profile.phone}` : null,
+        profile?.location ? `• Location: ${profile.location}` : null,
+        '• Web Form: Available in the Contact section below',
+      ].filter(Boolean).join('\n');
+      return { type: 'output', text: contactChannels };
     }
 
     const newHistory = [];
@@ -121,10 +139,13 @@ function HeroTerminal({ profile, experiences, projects, skills }) {
 
       case 'about':
       case 'abt': {
-        const bio = profile?.intro || profile?.tagline || 'Full Stack MERN & Java Developer.';
+        const bio = profile?.intro || profile?.tagline || '';
+        const nameStr = profile?.name || 'Developer';
+        const roleStr = profile?.role ? ` — ${profile.role}` : '';
+        const locStr = profile?.location ? ` (${profile.location})` : '';
         newHistory.push({
           type: 'output',
-          text: `${profile?.name || 'Pranav Bandagle'} — ${profile?.role || 'Full Stack Developer'} (${profile?.location || 'Mumbai, India'}).\n\n${bio}`,
+          text: `${nameStr}${roleStr}${locStr}${bio ? `\n\n${bio}` : ''}`,
         });
         break;
       }
@@ -184,11 +205,19 @@ function HeroTerminal({ profile, experiences, projects, skills }) {
       case 'contact':
       case 'cnt':
       case 'ct':
-      case 'hire':
-      case 'sudo hire-pranav': {
+      case 'hire': {
+        const contactLines = [
+          'DIRECT INBOX & HIRING CHANNELS:',
+          profile?.role ? `• Role:     ${profile.role}` : null,
+          profile?.availabilityStatus ? `• Status:   ${profile.availabilityStatus}` : null,
+          profile?.email ? `• Email:    ${profile.email}` : null,
+          profile?.phone ? `• Phone:    ${profile.phone}` : null,
+          profile?.location ? `• Location: ${profile.location}` : null,
+          '• Web Form: Available in the Contact section below',
+        ].filter(Boolean).join('\n');
         newHistory.push({
           type: 'output',
-          text: `DIRECT INBOX & HIRING CHANNELS:\n• Role:     ${profile?.role || 'Full Stack MERN & Java Developer'}\n• Status:   ${profile?.availabilityStatus || 'Available for full-time roles'}\n• Email:    ${profile?.email || 'pranavbandagle18@gmail.com'}\n• Phone:    ${profile?.phone || '+91 8169020162'}\n• Location: ${profile?.location || 'Mumbai, Maharashtra, India'}\n• Web Form: Available in the Contact section below`,
+          text: contactLines,
         });
         break;
       }
@@ -198,16 +227,33 @@ function HeroTerminal({ profile, experiences, projects, skills }) {
       case 'specs': {
         const statsList = profile?.stats && profile.stats.length > 0
           ? profile.stats.map(s => `• ${s.label}: ${s.value}${s.suffix || ''}`).join('\n')
-          : `• Lighthouse Performance: 99+\n• Architecture: Clean REST & Micro-services\n• Experience: ${profile?.yearsOfExperience || '1+'} Years\n• Projects Built: ${profile?.completedProjects || '10+'}`;
+          : [
+              profile?.yearsOfExperience ? `• Experience: ${profile.yearsOfExperience} Years` : null,
+              projects?.length ? `• Production Platforms: ${projects.length}+` : null,
+              skills?.length ? `• Core Technologies: ${skills.length}+` : null,
+              '• Architecture: Clean REST & Micro-services',
+            ].filter(Boolean).join('\n');
         newHistory.push({ type: 'output', text: `SYSTEM SPECS & BENCHMARKS:\n${statsList}` });
         break;
       }
 
       case 'architecture':
       case 'arch': {
+        const archText = profile?.principles && profile.principles.length > 0
+          ? profile.principles.map(p => `• ${p.title}: ${p.description}`).join('\n')
+          : (skills && skills.length > 0
+              ? Object.entries(
+                  skills.reduce((acc, s) => {
+                    const c = s.category || 'Core Stack';
+                    acc[c] = acc[c] || [];
+                    acc[c].push(s.name);
+                    return acc;
+                  }, {})
+                ).map(([cat, list]) => `• ${cat.toUpperCase()}: ${list.join(', ')}`).join('\n')
+              : 'Architecture specifications load dynamically from database.');
         newHistory.push({
           type: 'output',
-          text: `PRODUCTION ARCHITECTURE:\n• Backend: Node.js, Express, Java Spring Boot\n• Database: MongoDB Atlas (Mongoose ODM)\n• Cloud & Storage: Cloudinary Multi-Bucket\n• Frontend: React 18, Tailwind CSS, Framer Motion\n• Security: JWT, Helmet, CORS, DNS MX Rate Limiting`,
+          text: `PRODUCTION ARCHITECTURE & ENGINEERING FOCUS:\n${archText}`,
         });
         break;
       }
@@ -222,14 +268,17 @@ function HeroTerminal({ profile, experiences, projects, skills }) {
         break;
       }
 
-      case 'matrix':
+      case 'matrix': {
+        const activeRoles = profile?.rotatingRoles && profile.rotatingRoles.length > 0
+          ? profile.rotatingRoles.map(r => `[${r.toUpperCase()} ACTIVE]`).join('\n')
+          : `[${(profile?.role || 'FULL STACK').toUpperCase()} ACTIVE]`;
+        const loc = profile?.location ? `${profile.location} engineering core online.` : 'Engineering core online.';
         newHistory.push({
           type: 'ai',
-          text: `01001101 01000101 01010010 01001110 [MERN CORE CONNECTED]
-01001010 01000001 01010110 01000001 [JAVA SPRING BOOT ACTIVE]
-All systems operational. Clean architecture verified. Mumbai engineering core online.`
+          text: `${activeRoles}\nAll systems operational. Clean architecture verified. ${loc}`,
         });
         break;
+      }
 
       default:
         newHistory.push({
@@ -621,23 +670,23 @@ export default function Hero({ profile, experiences, projects, skills, loading }
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.2 }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 pt-2 w-full max-w-sm sm:max-w-none"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-3 w-full max-w-md sm:max-w-none"
           >
             <MagneticButton
               as="a"
               href="#projects"
               onClick={(e) => scrollToSection(e, 'projects')}
-              className="w-full sm:w-auto inline-flex items-center justify-center px-5 sm:px-6 py-3 sm:py-3.5 bg-accent text-white font-mono text-xs uppercase tracking-widest font-semibold rounded-lg hover:bg-accent-hover transition-colors shadow-sm cursor-pointer text-center"
+              className="w-full sm:w-auto sm:min-w-[190px] min-h-[48px] inline-flex items-center justify-center px-6 py-3.5 bg-accent text-white font-mono text-xs uppercase tracking-wider font-semibold rounded-xl hover:bg-accent-hover active:scale-[0.98] transition-all shadow-sm cursor-pointer text-center whitespace-nowrap"
             >
               <span>Explore Projects</span>
-              <ArrowDownRight className="w-4 h-4 ml-2" />
+              <ArrowDownRight className="w-4 h-4 ml-2 shrink-0" />
             </MagneticButton>
 
             <MagneticButton
               as="a"
               href="#contact"
               onClick={(e) => scrollToSection(e, 'contact')}
-              className="w-full sm:w-auto inline-flex items-center justify-center px-5 sm:px-6 py-3 sm:py-3.5 border border-border bg-surface hover:border-accent text-text font-mono text-xs uppercase tracking-widest rounded-lg transition-colors shadow-sm font-medium cursor-pointer text-center"
+              className="w-full sm:w-auto sm:min-w-[190px] min-h-[48px] inline-flex items-center justify-center px-6 py-3.5 border border-border bg-surface hover:border-accent text-text font-mono text-xs uppercase tracking-wider rounded-xl hover:bg-surface-subtle active:scale-[0.98] transition-all shadow-sm font-medium cursor-pointer text-center whitespace-nowrap"
             >
               <span>Initiate Contact</span>
             </MagneticButton>

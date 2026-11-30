@@ -23,8 +23,27 @@ const blueprints = {
     ],
     metrics: { throughput: '1,200 req/min', avgLatency: '32ms', cacheHitRate: '94.8%' }
   },
+  'oanix-ai': {
+    title: 'Oanix AI — Real-Time SEO & Multichannel Publishing Engine',
+    subTitle: 'Scalable MERN architecture integrated with LLMs and social publishing webhooks',
+    nodes: [
+      { id: 'client', name: 'Interactive Analytics Dashboard', type: 'Frontend Client', tech: 'React 18 + Redux', latency: '3ms', icon: Globe },
+      { id: 'gateway', name: 'API Security & Rate Limiter', type: 'Gateway', tech: 'Express + Helmet', latency: '8ms', icon: ShieldCheck },
+      { id: 'crawler', name: 'Headless SEO Crawler', type: 'Audit Engine', tech: 'Node Worker Stream', latency: '140ms', icon: Cpu },
+      { id: 'ai', name: 'Neural Generation Service', type: 'AI Microservice', tech: 'LLM Orchestration', latency: '320ms', icon: Sparkles },
+      { id: 'scheduler', name: 'Social Publishing Queue', type: 'Job Scheduler', tech: 'BullMQ / Redis', latency: '15ms', icon: Layers },
+      { id: 'db', name: 'Analytics & Audit Store', type: 'Database', tech: 'MongoDB Sharded', latency: '5ms', icon: Database },
+    ],
+    flows: [
+      '1. User submits domain for SEO ranking audit; Redux tracks multi-step progress state',
+      '2. Crawler worker asynchronously crawls site metadata, sitemap, backlinks, and performance metrics',
+      '3. AI neural engine parses weaknesses and synthesizes high-converting social campaigns',
+      '4. Publishing engine schedules and automatically publishes to LinkedIn, Instagram, YouTube, X, Pinterest',
+    ],
+    metrics: { throughput: '850 analyses/day', avgLatency: '240ms', crawlDepth: '100+ pages' }
+  },
   'borade-ai': {
-    title: 'Borade AI — Real-Time SEO & Multichannel Publishing Engine',
+    title: 'Oanix AI — Real-Time SEO & Multichannel Publishing Engine',
     subTitle: 'Scalable MERN architecture integrated with LLMs and social publishing webhooks',
     nodes: [
       { id: 'client', name: 'Interactive Analytics Dashboard', type: 'Frontend Client', tech: 'React 18 + Redux', latency: '3ms', icon: Globe },
@@ -66,8 +85,8 @@ const blueprints = {
 export default function ArchitectureBlueprint({ projectSlug }) {
   const blueprintKey = (projectSlug || '').toLowerCase().includes('open')
     ? 'open4all'
-    : (projectSlug || '').toLowerCase().includes('borade')
-    ? 'borade-ai'
+    : (projectSlug || '').toLowerCase().includes('oanix') || (projectSlug || '').toLowerCase().includes('borade')
+    ? 'oanix-ai'
     : 'exam-point';
 
   const bp = blueprints[blueprintKey] || blueprints['open4all'];

@@ -13,6 +13,21 @@ export const getActiveResume = async (req, res) => {
   }
 };
 
+export const downloadActiveResume = async (req, res) => {
+  try {
+    let resume = await Resume.findOne({ isActive: true }).sort({ updatedAt: -1 });
+    if (!resume) {
+      resume = await Resume.findOne().sort({ updatedAt: -1 });
+    }
+    if (resume?.fileUrl) {
+      return res.redirect(resume.fileUrl);
+    }
+    return res.status(404).json({ success: false, message: 'No active resume found' });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 export const getAllResumes = async (req, res) => {
   try {
     const resumes = await Resume.find().sort({ createdAt: -1 });

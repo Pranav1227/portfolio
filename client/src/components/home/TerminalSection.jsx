@@ -64,9 +64,15 @@ export default function TerminalSection({ profile, experiences, projects, skills
         const reply = res.data?.data?.reply || 'AI Engine responded with standard portfolio context.';
         return { type: 'ai', text: `[PRANAV_AI]:\n${reply}` };
       } catch (err) {
+        const fallbackBio = [
+          profile?.name ? `${profile.name}` : 'Developer',
+          profile?.role ? `is a ${profile.role}` : null,
+          profile?.location ? `in ${profile.location}` : null,
+          profile?.tagline ? `— ${profile.tagline}` : null,
+        ].filter(Boolean).join(' ');
         return {
           type: 'output',
-          text: 'Pranav Bandagle is a Full Stack MERN and Java developer in Mumbai, specializing in production platforms like Open4All and Borade AI.',
+          text: fallbackBio || 'AI engine is currently offline. Please explore sections directly.',
         };
       }
     }
@@ -106,10 +112,13 @@ export default function TerminalSection({ profile, experiences, projects, skills
 
       case 'about':
       case 'abt': {
-        const bio = profile?.intro || profile?.tagline || 'Full Stack MERN & Java Developer.';
+        const bio = profile?.intro || profile?.tagline || '';
+        const nameStr = profile?.name || 'Developer';
+        const roleStr = profile?.role ? ` — ${profile.role}` : '';
+        const locStr = profile?.location ? ` (${profile.location})` : '';
         newHistory.push({
           type: 'output',
-          text: `${profile?.name || 'Pranav Bandagle'} — ${profile?.role || 'Full Stack Developer'} (${profile?.location || 'Mumbai, India'}).\n\n${bio}`,
+          text: `${nameStr}${roleStr}${locStr}${bio ? `\n\n${bio}` : ''}`,
         });
         break;
       }
@@ -156,7 +165,7 @@ export default function TerminalSection({ profile, experiences, projects, skills
           const lines = experiences
             .map(
               (e) =>
-                `• ${e.role} @ ${e.company} (${e.duration || `${e.startDate || ''} - ${e.endDate || 'Present'}`})\n  ${e.description || (e.responsibilities && e.responsibilities[0]) || ''}`
+                `• ${e.role} @ ${e.company} (${e.duration || `${e.startDate || ''} - ${e.endDate || 'Present'}`})\n  ${e.description || (e.bulletPoints && e.bulletPoints[0]) || (e.responsibilities && e.responsibilities[0]) || ''}`
             )
             .join('\n');
           newHistory.push({ type: 'output', text: `PROFESSIONAL ENGINEERING TIMELINE (FROM DATABASE):\n${lines}` });
@@ -171,9 +180,18 @@ export default function TerminalSection({ profile, experiences, projects, skills
       case 'ct':
       case 'hire':
       case 'sudo hire-pranav': {
+        const contactLines = [
+          'DIRECT INBOX & HIRING CHANNELS:',
+          profile?.role ? `• Role:     ${profile.role}` : null,
+          profile?.availabilityStatus ? `• Status:   ${profile.availabilityStatus}` : null,
+          profile?.email ? `• Email:    ${profile.email}` : null,
+          profile?.phone ? `• Phone:    ${profile.phone}` : null,
+          profile?.location ? `• Location: ${profile.location}` : null,
+          '• Web Form: Available in the Contact section below',
+        ].filter(Boolean).join('\n');
         newHistory.push({
           type: 'output',
-          text: `DIRECT COMMUNICATION CHANNELS:\n• Email:    ${profile?.email || 'pranavbandagle18@gmail.com'}\n• Phone:    ${profile?.phone || '+91 8169020162'}\n• Location: ${profile?.location || 'Mumbai, Maharashtra, India'}\n• Direct Contact Form: Available on this page below`,
+          text: contactLines,
         });
         break;
       }
@@ -181,9 +199,17 @@ export default function TerminalSection({ profile, experiences, projects, skills
       case 'stats':
       case 'st':
       case 'specs': {
+        const statsList = profile?.stats && profile.stats.length > 0
+          ? profile.stats.map(s => `• ${s.label}: ${s.value}${s.suffix || ''}`).join('\n')
+          : [
+              profile?.yearsOfExperience ? `• Experience: ${profile.yearsOfExperience} Years` : null,
+              projects?.length ? `• Production Platforms: ${projects.length}+` : null,
+              skills?.length ? `• Core Technologies: ${skills.length}+` : null,
+              '• Architecture: Clean REST & Micro-services',
+            ].filter(Boolean).join('\n');
         newHistory.push({
           type: 'output',
-          text: `SYSTEM SPECS & BENCHMARKS:\n• Lighthouse Performance: 99+\n• Architecture: Clean REST & Micro-services\n• Experience: ${profile?.yearsOfExperience || '1+'} Years\n• Projects Built: ${profile?.completedProjects || '10+'}`,
+          text: `SYSTEM SPECS & BENCHMARKS:\n${statsList}`,
         });
         break;
       }

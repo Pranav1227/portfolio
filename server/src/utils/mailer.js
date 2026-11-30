@@ -32,7 +32,22 @@ const getReceiverEmail = () => {
 
 const createTransporter = () => {
   const isMailConfigured = process.env.SMTP_USER && process.env.SMTP_PASS;
-  if (!isMailConfigured) return null;
+  if (!isMailConfigured) {
+    console.warn('[Mailer] SMTP credentials missing (SMTP_USER or SMTP_PASS not set).');
+    return null;
+  }
+
+  const isGmail = (process.env.SMTP_HOST || '').includes('gmail') || (process.env.SMTP_USER || '').includes('@gmail.com');
+
+  if (isGmail) {
+    return nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+  }
 
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
@@ -41,6 +56,9 @@ const createTransporter = () => {
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
+    },
+    tls: {
+      rejectUnauthorized: false,
     },
   });
 };
@@ -71,10 +89,23 @@ export const sendContactEmail = async ({ name, email, subject, message, ipAddres
 
   try {
     const info = await transporter.sendMail({
-      from: `"${safeName}" <${process.env.SMTP_USER}>`,
-      replyTo: safeEmail,
+      from: `"Portfolio Contact Form" <${process.env.SMTP_USER}>`,
+      replyTo: `"${safeName}" <${safeEmail}>`,
       to: receiver,
-      subject: `[Portfolio Contact] ${safeSubject} (from ${safeName})`,
+      subject: `[Portfolio Inquiry] ${safeSubject} — from ${safeName}`,
+      headers: {
+        'X-Priority': '1',
+        'Importance': 'high',
+      },
+      text: `New Direct Inquiry from ${safeName} (${safeEmail})
+Subject: ${safeSubject}
+Timestamp: ${timestamp}
+IP: ${safeIp}
+Device: ${safeUserAgent}
+
+Message:
+${message}
+      `,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 24px; color: #16181B; max-width: 620px; border: 1px solid #E3DFD6; border-radius: 8px;">
           <h2 style="font-family: Georgia, serif; margin-top: 0; color: #16181B; border-bottom: 2px solid #8A6A3B; padding-bottom: 12px;">New Direct Inquiry</h2>

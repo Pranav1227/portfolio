@@ -20,11 +20,22 @@ const SettingsContext = createContext({
   loading: false
 });
 
+const SETTINGS_STORAGE_KEY = 'pranav_portfolio_settings';
+
+const getStoredSettings = () => {
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (raw) return { ...defaultSettings, ...JSON.parse(raw) };
+  } catch {}
+  return defaultSettings;
+};
+
 export const SettingsProvider = ({ children }) => {
-  const [settings, setSettings] = useState(defaultSettings);
-  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState(getStoredSettings);
+  const [loading, setLoading] = useState(false);
 
   const applyColors = (s) => {
+    if (!s) return;
     const root = document.documentElement;
     if (s.bgColor) {
       root.style.setProperty('--color-bg', s.bgColor);
@@ -33,21 +44,31 @@ export const SettingsProvider = ({ children }) => {
     if (s.textColor) {
       root.style.setProperty('--color-text', s.textColor);
       document.body.style.color = s.textColor;
+      // Derive readable muted and subtle text colors dynamically
+      root.style.setProperty('--color-muted', s.textColor.length === 7 ? `${s.textColor}a0` : s.textColor);
+      root.style.setProperty('--color-text-subtle', s.textColor.length === 7 ? `${s.textColor}66` : s.textColor);
     }
     if (s.surfaceColor) {
       root.style.setProperty('--color-surface', s.surfaceColor);
+      root.style.setProperty('--color-surface-hover', `${s.surfaceColor}ee`);
+      root.style.setProperty('--color-surface-subtle', `${s.surfaceColor}f8`);
     }
     if (s.borderColor) {
       root.style.setProperty('--color-border', s.borderColor);
+      root.style.setProperty('--color-border-subtle', `${s.borderColor}99`);
     }
     if (s.accentColor) {
       root.style.setProperty('--color-accent', s.accentColor);
+      root.style.setProperty('--color-accent-hover', s.accentColor);
       root.style.setProperty('--color-accent-muted', `${s.accentColor}24`);
       root.style.setProperty('--color-accent-subtle', `${s.accentColor}12`);
     }
   };
 
   useEffect(() => {
+    // Apply cached colors immediately on first mount to prevent any color flash
+    applyColors(settings);
+
     let isMounted = true;
     const fetchSettings = async () => {
       try {
@@ -56,6 +77,9 @@ export const SettingsProvider = ({ children }) => {
           const fetched = res.data.data;
           setSettings(prev => ({ ...prev, ...fetched }));
           applyColors(fetched);
+          try {
+            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(fetched));
+          } catch {}
         }
       } catch (err) {
         // Fallback cleanly
@@ -71,7 +95,13 @@ export const SettingsProvider = ({ children }) => {
   }, []);
 
   const updateLocalSettings = (newSettings) => {
-    setSettings(prev => ({ ...prev, ...newSettings }));
+    setSettings(prev => {
+      const merged = { ...prev, ...newSettings };
+      try {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+      } catch {}
+      return merged;
+    });
     applyColors(newSettings);
   };
 

@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion
 import Skeleton from '../common/Skeleton';
 import { ArrowUpRight, Github, ExternalLink, Sparkles } from 'lucide-react';
 import { SectionHeaderReveal } from '../common/scrollMotion';
+import { optimizeImageUrl } from '../../utils/imageHelper';
 
 // Single project card inside the interactive shuffle deck
 function ProjectDeckCard({
@@ -17,7 +18,8 @@ function ProjectDeckCard({
   isMobile,
 }) {
   const shouldReduce = useReducedMotion();
-  const isAIProject = project.slug === 'borade-ai' || (project.title || '').toLowerCase().includes('ai');
+  const [showAllTags, setShowAllTags] = useState(false);
+  const isAIProject = project.slug === 'oanix-ai' || project.slug === 'borade-ai' || (project.title || '').toLowerCase().includes('ai');
   const isFirst = index === 0;
   const isLast = index === total - 1;
 
@@ -190,15 +192,28 @@ function ProjectDeckCard({
           </p>
 
           {/* Tech Tags */}
-          <div className="flex flex-wrap gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
-            {project.techTags?.slice(0, isMobile ? 3 : 6).map((tag, tIdx) => (
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
+            {project.techTags?.slice(0, showAllTags ? undefined : (isMobile ? 4 : 6)).map((tag, tIdx) => (
               <span
                 key={tIdx}
-                className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[8px] sm:text-[10px] xl:text-xs font-mono border border-border/80 bg-surface-subtle text-muted rounded-md"
+                className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[8px] sm:text-[10px] xl:text-xs font-mono border border-border/80 bg-surface-subtle text-muted rounded-md shrink-0"
               >
                 {tag}
               </span>
             ))}
+            {project.techTags && project.techTags.length > (isMobile ? 4 : 6) && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowAllTags(!showAllTags);
+                }}
+                className="px-1.5 sm:px-2 py-0.5 sm:py-1 text-[8px] sm:text-[10px] xl:text-xs font-mono border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent font-semibold rounded-md transition-colors cursor-pointer select-none"
+                aria-label={showAllTags ? 'Show fewer tags' : 'Show all technologies'}
+              >
+                {showAllTags ? 'Less' : `+${project.techTags.length - (isMobile ? 4 : 6)} more`}
+              </button>
+            )}
           </div>
 
           {/* Action Links */}
@@ -239,14 +254,21 @@ function ProjectDeckCard({
         </div>
 
         {/* Right Column: Visual Preview (7 cols on lg) - Properly scaled for small and large monitors */}
-        <div className="lg:col-span-7 w-full flex items-center justify-center min-h-0 flex-1 lg:flex-initial">
+        <div className="lg:col-span-7 w-full flex items-center justify-center min-h-0 shrink-0 lg:shrink-initial my-auto">
           <Link
             to={`/projects/${project.slug}`}
-            className="relative w-full h-32 sm:h-44 md:h-52 lg:h-[260px] xl:h-[330px] 2xl:h-[390px] rounded-xl sm:rounded-2xl overflow-hidden border border-border bg-surface-subtle shadow-sm group/img flex items-center justify-center p-1 sm:p-1.5"
+            className="relative w-full h-36 xs:h-40 sm:h-44 md:h-52 lg:h-[260px] xl:h-[330px] 2xl:h-[390px] rounded-xl sm:rounded-2xl overflow-hidden border border-border bg-surface-subtle shadow-sm group/img flex items-center justify-center p-1 sm:p-1.5"
+            aria-label={`View ${project.title} architecture case study`}
           >
             <img
-              src={project.images?.[0]?.url || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop'}
+              src={optimizeImageUrl(project.images?.[0]?.url || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71', { width: 1000 })}
               alt={project.title}
+              loading="lazy"
+              decoding="async"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1000&auto=format&fit=crop';
+              }}
               className="w-full h-full object-contain rounded-lg group-hover/img:scale-[1.02] transition-transform duration-500"
             />
           </Link>
@@ -389,7 +411,7 @@ export default function ProjectsSection({ projects, loading }) {
 
         {/* Center Playing Cards Stage: Calibrated for small laptops and large monitors alike */}
         <div className="relative w-full max-w-[1540px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex-1 flex items-center justify-center min-h-0 my-auto mt-5">
-          <div className="relative w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl mx-auto h-[460px] sm:h-[490px] lg:h-[395px] xl:h-[475px] 2xl:h-[540px] flex items-center justify-center">
+          <div className="relative w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl mx-auto h-[520px] sm:h-[500px] md:h-[480px] lg:h-[395px] xl:h-[475px] 2xl:h-[540px] flex items-center justify-center">
             {displayedProjects.map((project, idx) => (
               <ProjectDeckCard
                 key={project._id || project.slug || idx}
