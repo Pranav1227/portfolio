@@ -393,8 +393,8 @@ export default function ProjectsSection({ projects, loading }) {
       }}
       className="relative border-t border-border"
     >
-      {/* Sticky Full-Viewport Stage: Top padding guarantees header is never occluded by fixed Navbar, matching Philosophy & Skills gap */}
-      <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-between overflow-hidden pt-20 sm:pt-24 lg:pt-16 xl:pt-20 2xl:pt-24 pb-2 sm:pb-3 lg:pb-2 xl:pb-4 select-none">
+      {/* Sticky Full-Viewport Stage: Balanced top padding guarantees header has clean clearance below fixed Navbar without excessive gap */}
+      <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-between overflow-hidden pt-16 sm:pt-18 lg:pt-14 xl:pt-16 2xl:pt-20 pb-2 sm:pb-3 lg:pb-2 xl:pb-4 select-none">
         {/* Stage Header: Matching max-w-[1540px] px-4 sm:px-8 lg:px-12 xl:px-16 alignment with Navbar & other sections */}
         <div className="w-full max-w-[1540px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 shrink-0">
           <div className="pb-2 sm:pb-2.5">
