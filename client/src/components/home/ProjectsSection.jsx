@@ -187,7 +187,7 @@ function ProjectDeckCard({
             </Link>
           </div>
 
-          <p className="text-muted text-[11px] sm:text-xs md:text-sm lg:text-xs xl:text-sm 2xl:text-base font-sans leading-relaxed line-clamp-3 sm:line-clamp-4 lg:line-clamp-5">
+          <p className="text-muted text-[11px] sm:text-xs md:text-sm lg:text-xs xl:text-sm 2xl:text-base font-sans leading-relaxed line-clamp-2 sm:line-clamp-4 lg:line-clamp-5">
             {project.shortDescription || project.description || project.longDescription}
           </p>
 
@@ -253,11 +253,11 @@ function ProjectDeckCard({
           </div>
         </div>
 
-        {/* Right Column: Visual Preview (7 cols on lg) - Properly scaled for small and large monitors */}
+        {/* Right Column: Visual Preview (7 cols on lg) - Tall & prominent for mobile & portrait images */}
         <div className="lg:col-span-7 w-full flex items-center justify-center min-h-0 shrink-0 lg:shrink-initial my-auto">
           <Link
             to={`/projects/${project.slug}`}
-            className="relative w-full h-36 xs:h-40 sm:h-44 md:h-52 lg:h-[260px] xl:h-[330px] 2xl:h-[390px] rounded-xl sm:rounded-2xl overflow-hidden border border-border bg-surface-subtle shadow-sm group/img flex items-center justify-center p-1 sm:p-1.5"
+            className="relative w-full h-52 xs:h-60 sm:h-64 md:h-72 lg:h-[260px] xl:h-[330px] 2xl:h-[390px] rounded-xl sm:rounded-2xl overflow-hidden border border-border bg-surface-subtle shadow-sm group/img flex items-center justify-center p-1 sm:p-2"
             aria-label={`View ${project.title} architecture case study`}
           >
             <img
@@ -269,7 +269,7 @@ function ProjectDeckCard({
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1000&auto=format&fit=crop';
               }}
-              className="w-full h-full object-contain rounded-lg group-hover/img:scale-[1.02] transition-transform duration-500"
+              className="w-full h-full object-contain object-center rounded-lg group-hover/img:scale-[1.02] transition-transform duration-500"
             />
           </Link>
         </div>
@@ -393,8 +393,8 @@ export default function ProjectsSection({ projects, loading }) {
       }}
       className="relative border-t border-border"
     >
-      {/* Sticky Full-Viewport Stage: Top padding guarantees header is never occluded by fixed Navbar */}
-      <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-between overflow-hidden pt-14 sm:pt-16 lg:pt-14 xl:pt-18 2xl:pt-22 pb-2 sm:pb-3 lg:pb-2 xl:pb-4 select-none">
+      {/* Sticky Full-Viewport Stage: Top padding guarantees header is never occluded by fixed Navbar, matching Philosophy & Skills gap */}
+      <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-between overflow-hidden pt-20 sm:pt-24 lg:pt-16 xl:pt-20 2xl:pt-24 pb-2 sm:pb-3 lg:pb-2 xl:pb-4 select-none">
         {/* Stage Header: Matching max-w-[1540px] px-4 sm:px-8 lg:px-12 xl:px-16 alignment with Navbar & other sections */}
         <div className="w-full max-w-[1540px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 shrink-0">
           <div className="pb-2 sm:pb-2.5">
@@ -402,7 +402,7 @@ export default function ProjectsSection({ projects, loading }) {
               badge="PRODUCTION WORKS • ARCHITECTURE"
               title="Built & Deployed"
               subtitle="Production applications, AI-powered platforms, and full-stack solutions built to solve real-world problems."
-              className="max-w-none w-full mb-4 sm:mb-6 lg:mb-6 xl:mb-8"
+              className="max-w-none w-full mb-3 sm:mb-5 lg:mb-5 xl:mb-7"
               titleClass="font-serif text-3xl sm:text-4xl md:text-4xl lg:text-4xl xl:text-5xl 2xl:text-6xl tracking-tight text-text mt-1 font-bold"
               subtitleClass="text-muted text-xs sm:text-sm md:text-sm lg:text-sm xl:text-base 2xl:text-lg font-sans mt-1 leading-relaxed max-w-none"
             />
@@ -410,8 +410,8 @@ export default function ProjectsSection({ projects, loading }) {
         </div>
 
         {/* Center Playing Cards Stage: Calibrated for small laptops and large monitors alike */}
-        <div className="relative w-full max-w-[1540px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex-1 flex items-center justify-center min-h-0 my-auto mt-5">
-          <div className="relative w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl mx-auto h-[520px] sm:h-[500px] md:h-[480px] lg:h-[395px] xl:h-[475px] 2xl:h-[540px] flex items-center justify-center">
+        <div className="relative w-full max-w-[1540px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex-1 flex items-center justify-center min-h-0 my-auto mt-2 sm:mt-4">
+          <div className="relative w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl mx-auto h-[570px] xs:h-[590px] sm:h-[550px] md:h-[500px] lg:h-[400px] xl:h-[480px] 2xl:h-[540px] flex items-center justify-center">
             {displayedProjects.map((project, idx) => (
               <ProjectDeckCard
                 key={project._id || project.slug || idx}

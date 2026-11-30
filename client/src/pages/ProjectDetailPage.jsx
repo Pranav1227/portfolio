@@ -88,7 +88,7 @@ export default function ProjectDetailPage() {
         {project.images?.[0]?.url && <meta name="twitter:image" content={project.images[0].url} />}
       </Helmet>
 
-      <article className="max-w-[1540px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-6 sm:py-12 overflow-x-hidden">
+      <article className="max-w-[1540px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 pt-20 sm:pt-24 pb-8 sm:pb-12 overflow-x-hidden">
         {/* Navigation Breadcrumb */}
         <div className="pb-4 sm:pb-6 border-b border-border flex items-center justify-between">
           <Link
@@ -96,7 +96,7 @@ export default function ProjectDetailPage() {
             className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted hover:text-accent transition-colors group min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4 text-accent transition-transform group-hover:-translate-x-1" />
-            <span>Return to Portfolio</span>
+            <span><span className="hidden xs:inline">Return to </span>Portfolio</span>
           </Link>
         </div>
 
