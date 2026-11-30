@@ -40,27 +40,60 @@ export default function SmoothScroll({ children }) {
     };
   }, []);
 
-  // Handle cross-page and internal hash navigation
+  // Handle cross-page and internal section navigation
   useEffect(() => {
-    if (location.hash) {
-      const targetId = location.hash.replace('#', '');
-      const timer = setTimeout(() => {
-        const el = document.getElementById(targetId);
-        if (el) {
-          if (window.__lenisInstance) {
-            window.__lenisInstance.scrollTo(el, { offset: -70, duration: 1.2 });
-          } else {
-            el.scrollIntoView({ behavior: 'smooth' });
-          }
+    let timerIds = [];
+
+    const scrollToTarget = (targetId, attempt = 0) => {
+      const el = document.getElementById(targetId);
+      if (!el) {
+        if (attempt < 12) {
+          const t = setTimeout(() => scrollToTarget(targetId, attempt + 1), 100);
+          timerIds.push(t);
         }
-      }, 150);
-      return () => clearTimeout(timer);
-    } else {
+        return;
+      }
+
+      // Check offset position relative to document
+      const headerOffset = 70;
+      const elementPosition = el.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+      if (window.__lenisInstance) {
+        window.__lenisInstance.scrollTo(el, { offset: -70, immediate: attempt === 0 });
+      }
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: attempt === 0 ? 'auto' : 'smooth',
+      });
+
+      // Re-verify as dynamic home page content finishes rendering (Hero, About, Tech)
+      if (attempt < 3) {
+        const t = setTimeout(() => scrollToTarget(targetId, attempt + 1), 250);
+        timerIds.push(t);
+      }
+    };
+
+    const pendingSection = sessionStorage.getItem('scroll_to_section');
+    const hashTarget = location.hash ? location.hash.replace('#', '') : null;
+    const targetId = hashTarget || pendingSection;
+
+    if (targetId) {
+      if (pendingSection) sessionStorage.removeItem('scroll_to_section');
+      // Kick off target resolution
+      const t = setTimeout(() => scrollToTarget(targetId, 0), 50);
+      timerIds.push(t);
+    } else if (location.pathname === '/' && !location.hash) {
       window.scrollTo(0, 0);
       if (window.__lenisInstance) {
         window.__lenisInstance.scrollTo(0, { immediate: true });
       }
     }
+
+    return () => {
+      timerIds.forEach(clearTimeout);
+    };
   }, [location.pathname, location.hash]);
 
   return <>{children}</>;

@@ -20,7 +20,7 @@ export default function Navbar({ onOpenAI }) {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [resumeUrl, setResumeUrl] = useState(() => getCachedResumeUrl() || '');
+  const [resumeUrl, setResumeUrl] = useState(() => resolveResumeUrl(getCachedResumeUrl()) || '');
   const [socials, setSocials] = useState([
     { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/pranav-bandagle-a104b1283/' },
     { platform: 'GitHub', url: 'https://github.com/Pranav1227' },
@@ -88,19 +88,24 @@ export default function Navbar({ onOpenAI }) {
   };
 
   const handleResumeClick = (e) => {
-    if (!resumeUrl) {
+    const targetUrl = resolveResumeUrl(resumeUrl || getCachedResumeUrl());
+    if (targetUrl) {
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
       e.preventDefault();
-      getActiveResume().then((res) => {
-        const u = resolveResumeUrl(res.data?.data?.fileUrl);
-        if (u) {
-          setResumeUrl(u);
-          setCachedResumeUrl(u);
-          window.open(u, '_blank', 'noopener,noreferrer');
-        }
-      }).catch((err) => {
-        console.error('Failed to open active resume:', err);
-      });
+      return;
     }
+    e.preventDefault();
+    getActiveResume().then((res) => {
+      const raw = res.data?.data?.fileUrl;
+      if (raw) {
+        setCachedResumeUrl(raw);
+        const u = resolveResumeUrl(raw);
+        setResumeUrl(u);
+        window.open(u, '_blank', 'noopener,noreferrer');
+      }
+    }).catch((err) => {
+      console.error('Failed to open active resume:', err);
+    });
   };
 
   const getIcon = (platform) => {
@@ -169,7 +174,7 @@ export default function Navbar({ onOpenAI }) {
 
             <MagneticButton
               as="a"
-              href={resumeUrl || '#'}
+              href={resolveResumeUrl(resumeUrl) || '#'}
               onClick={handleResumeClick}
               target="_blank"
               rel="noopener noreferrer"
@@ -284,7 +289,7 @@ export default function Navbar({ onOpenAI }) {
 
             <div className="pt-4 border-t border-[#E3DFD6] flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
               <a
-                href={resumeUrl || '#'}
+                href={resolveResumeUrl(resumeUrl) || '#'}
                 onClick={handleResumeClick}
                 target="_blank"
                 rel="noopener noreferrer"

@@ -61,6 +61,9 @@ export default function ProjectDetailPage() {
         <MagneticButton
           as={Link}
           to="/#projects"
+          onClick={() => {
+            sessionStorage.setItem('scroll_to_section', 'projects');
+          }}
           className="px-5 py-2.5 border border-border bg-surface text-text font-mono text-xs uppercase tracking-wider rounded-lg shadow-sm"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -93,6 +96,9 @@ export default function ProjectDetailPage() {
         <div className="pb-4 sm:pb-6 border-b border-border flex items-center justify-between">
           <Link
             to="/#projects"
+            onClick={() => {
+              sessionStorage.setItem('scroll_to_section', 'projects');
+            }}
             className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted hover:text-accent transition-colors group min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4 text-accent transition-transform group-hover:-translate-x-1" />

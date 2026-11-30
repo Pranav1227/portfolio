@@ -96,19 +96,24 @@ export default function StickySocialDock() {
           </div>
 
           <a
-            href={resumeUrl || '#'}
+            href={resolveResumeUrl(resumeUrl) || '#'}
             onClick={(e) => {
-              if (!resumeUrl) {
+              const targetUrl = resolveResumeUrl(resumeUrl || getCachedResumeUrl());
+              if (targetUrl) {
+                window.open(targetUrl, '_blank', 'noopener,noreferrer');
                 e.preventDefault();
-                getActiveResume().then((res) => {
-                  const u = resolveResumeUrl(res.data?.data?.fileUrl);
-                  if (u) {
-                    setResumeUrl(u);
-                    setCachedResumeUrl(u);
-                    window.open(u, '_blank', 'noopener,noreferrer');
-                  }
-                });
+                return;
               }
+              e.preventDefault();
+              getActiveResume().then((res) => {
+                const raw = res.data?.data?.fileUrl;
+                if (raw) {
+                  setCachedResumeUrl(raw);
+                  const u = resolveResumeUrl(raw);
+                  setResumeUrl(u);
+                  window.open(u, '_blank', 'noopener,noreferrer');
+                }
+              });
             }}
             target="_blank"
             rel="noopener noreferrer"
