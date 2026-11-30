@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import axios from 'axios';
+import { getSettings } from '../services/api';
 
 const defaultSettings = {
   siteTitle: 'Pranav Bandagle — Full Stack MERN & Java Developer',
@@ -30,6 +30,21 @@ const getStoredSettings = () => {
   return defaultSettings;
 };
 
+const hexToRgba = (hex, alpha) => {
+  if (!hex || typeof hex !== 'string') return '';
+  let clean = hex.replace('#', '').trim();
+  if (clean.length === 3) {
+    clean = clean.split('').map(c => c + c).join('');
+  }
+  if (clean.length !== 6) return hex;
+  const num = parseInt(clean, 16);
+  if (isNaN(num)) return hex;
+  const r = (num >> 16) & 255;
+  const g = (num >> 8) & 255;
+  const b = num & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
 export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState(getStoredSettings);
   const [loading, setLoading] = useState(false);
@@ -45,23 +60,23 @@ export const SettingsProvider = ({ children }) => {
       root.style.setProperty('--color-text', s.textColor);
       document.body.style.color = s.textColor;
       // Derive readable muted and subtle text colors dynamically
-      root.style.setProperty('--color-muted', s.textColor.length === 7 ? `${s.textColor}a0` : s.textColor);
-      root.style.setProperty('--color-text-subtle', s.textColor.length === 7 ? `${s.textColor}66` : s.textColor);
+      root.style.setProperty('--color-muted', hexToRgba(s.textColor, 0.65));
+      root.style.setProperty('--color-text-subtle', hexToRgba(s.textColor, 0.45));
     }
     if (s.surfaceColor) {
       root.style.setProperty('--color-surface', s.surfaceColor);
-      root.style.setProperty('--color-surface-hover', `${s.surfaceColor}ee`);
-      root.style.setProperty('--color-surface-subtle', `${s.surfaceColor}f8`);
+      root.style.setProperty('--color-surface-hover', hexToRgba(s.surfaceColor, 0.95));
+      root.style.setProperty('--color-surface-subtle', hexToRgba(s.surfaceColor, 0.98));
     }
     if (s.borderColor) {
       root.style.setProperty('--color-border', s.borderColor);
-      root.style.setProperty('--color-border-subtle', `${s.borderColor}99`);
+      root.style.setProperty('--color-border-subtle', hexToRgba(s.borderColor, 0.6));
     }
     if (s.accentColor) {
       root.style.setProperty('--color-accent', s.accentColor);
       root.style.setProperty('--color-accent-hover', s.accentColor);
-      root.style.setProperty('--color-accent-muted', `${s.accentColor}24`);
-      root.style.setProperty('--color-accent-subtle', `${s.accentColor}12`);
+      root.style.setProperty('--color-accent-muted', hexToRgba(s.accentColor, 0.14));
+      root.style.setProperty('--color-accent-subtle', hexToRgba(s.accentColor, 0.07));
     }
   };
 
@@ -72,7 +87,7 @@ export const SettingsProvider = ({ children }) => {
     let isMounted = true;
     const fetchSettings = async () => {
       try {
-        const res = await axios.get('/api/settings');
+        const res = await getSettings();
         if (isMounted && res.data && res.data.data) {
           const fetched = res.data.data;
           setSettings(prev => ({ ...prev, ...fetched }));
@@ -82,7 +97,7 @@ export const SettingsProvider = ({ children }) => {
           } catch {}
         }
       } catch (err) {
-        // Fallback cleanly
+        console.warn('Could not sync theme settings from backend:', err);
       } finally {
         if (isMounted) setLoading(false);
       }

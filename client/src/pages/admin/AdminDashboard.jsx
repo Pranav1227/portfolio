@@ -86,7 +86,10 @@ export default function AdminDashboard() {
       if (cRes.status === 'fulfilled' && cRes.value.data?.data) setCertifications(cRes.value.data.data);
       if (soRes.status === 'fulfilled' && soRes.value.data?.data) setSocials(soRes.value.data.data);
       if (rRes.status === 'fulfilled' && rRes.value.data?.data) setResumeState(rRes.value.data.data);
-      if (setRes.status === 'fulfilled' && setRes.value.data?.data) setSettingsState(setRes.value.data.data);
+      if (setRes.status === 'fulfilled' && setRes.value.data?.data) {
+        setSettingsState(setRes.value.data.data);
+        updateLocalSettings(setRes.value.data.data);
+      }
       if (mRes.status === 'fulfilled' && mRes.value.data?.data) setMessages(mRes.value.data.data);
       if (cmdRes.status === 'fulfilled' && cmdRes.value.data?.data) setCommands(cmdRes.value.data.data);
     } catch (err) {
